@@ -103,7 +103,7 @@ Recommendation for German reports: put table captions above and figure captions 
 ## Implementation summary for the generator
 1. Captions: table caption above, figure caption below, left-aligned, "Tabelle n: …" / "Abbildung n: …" (or "Tab./Abb."). Keep one style throughout and use separate continuous numbering; references in the text read "(siehe Abbildung 3)".
 2. TOC (long report only): decimal numbering to at most 3 levels, no trailing full stop (UNVERIFIED DIN 1421), dot leaders, page numbers aligned right.
-3. Order of the long report: title page, legal notice (placement is a design choice), TOC, lists of abbreviations, figures and tables, main text, source list, appendix.
+3. Order of the long report: title page, notice (legal notice in a legal check; placement is a design choice), TOC, lists of abbreviations, figures and tables, main text, source list, appendix.
 4. Typography: „…“; narrow no-break space (U+202F) in "z. B."; no-break space (U+00A0) in "19 %", "§ 25", "12 km"; dates as TT.MM.JJJJ; digit groups with a space from 5 digits; decimal comma.
 5. Footer: "Seite x von y" aligned right (adapted from the DIN 5008 letter rule, S16).
 6. Layout: body text 11–12 pt sans-serif, left-aligned, line spacing 1.5 × (S14, S15), at most about 80 characters per line, contrast ≥ 4.5:1.
