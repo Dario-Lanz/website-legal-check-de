@@ -11,7 +11,7 @@ import { CHAMBER, CHAMBER_PROFESSION, OUTDATED_TMG, REGISTER, REPRESENTATIVE } f
 import { EMAIL_PATTERN, VAT_ID_PATTERN } from '../scripts/lib/checks/legal-pages.mjs';
 import { CONSENT_WORDS } from '../scripts/lib/checks/script-tags.mjs';
 import { CANCEL_BUTTON, DISPUTE_NOTICE, GREEN_CLAIM, isCompliantOrderLabel, MANUFACTURER, ORDER_BUTTON, SUBSCRIPTION, WITHDRAW_FUNCTION } from '../scripts/lib/checks/shop.mjs';
-import { BOOKING_CONTRACT, SUBSCRIPTION_PRICE } from '../scripts/lib/checks/service-hints.mjs';
+import { BOOKING_CONTRACT, SUBSCRIPTION_PRICE, WIDGET_PAYMENT_WORDS } from '../scripts/lib/checks/service-hints.mjs';
 import { CHAT_TEXT, COMMENT_TEXT, NEWSLETTER } from '../scripts/lib/checks/site.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -86,6 +86,7 @@ const WORD_LISTS = {
   'subscription': ['KUE-01', matches(SUBSCRIPTION)],
   'subscription-price': ['KUE-01', matches(SUBSCRIPTION_PRICE)],
   'booking-form': ['BTN-01', matches(BOOKING_CONTRACT)],
+  'booking-widget-payment': ['BTN-01', matches(WIDGET_PAYMENT_WORDS)],
   'cancel-button': ['KUE-01', matches(CANCEL_BUTTON)],
   'vat-note': ['PRC-01', matches(PATTERNS.vatNote)],
   'net-note': ['PRC-01', matches(PATTERNS.netNote)],

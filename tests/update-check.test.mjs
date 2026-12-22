@@ -95,7 +95,7 @@ test('Stand split over chunk boundaries is still found', async () => {
 test('non-allowed hosts and schemes are rejected', async () => {
   assert.doesNotThrow(() => assertAllowedLawUrl('https://www.gesetze-im-internet.de/bgb/BJNR001950896.html'));
   for (const bad of ['http://www.gesetze-im-internet.de/x.html', 'https://evil.example/x.html', 'https://www.gesetze-im-internet.de.evil.example/x',
-    'https://user:pw@www.gesetze-im-internet.de/x', 'https://www.gesetze-im-internet.de:8443/x', 'file:///etc/passwd', 'nonsense']) {
+    'https://user:pw@www.gesetze-im-internet.de/x', 'https://www.gesetze-im-internet.de:8443/x', 'file:///etc/passwd', 'nonsense']) { // validate-skill: ignore (made-up test URLs)
     assert.throws(() => assertAllowedLawUrl(bad), undefined, bad);
   }
   let called = false;

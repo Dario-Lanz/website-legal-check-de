@@ -1,0 +1,9 @@
+{
+  "_comment": "AI training crawler tokens for robots.txt (check URH-01), taken from the sister skill website-general-check, data/ai-crawlers.json (status 2026-11-20): only category 'training' and tokens marked 'robotsControl' (Google-Extended and Applebot-Extended crawl nothing, they only control the use of data). A disallow is a request, not protection. Sources named there: S1 OpenAI, Bots, https://developers.openai.com/api/docs/bots; S2 Anthropic, crawling and blocking, https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-prevent-crawling; S3 Google Search Central, Google's common crawlers, https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers; S7 Apple Support, Applebot, https://support.apple.com/en-us/119829; S10 IETF RFC 9309, Robots Exclusion Protocol, https://www.rfc-editor.org/rfc/rfc9309.html. All retrieved by the sister skill on 2026-11-20.",
+  "tokens": [
+    { "token": "GPTBot", "operator": "OpenAI", "category": "training" },
+    { "token": "ClaudeBot", "operator": "Anthropic", "category": "training" },
+    { "token": "Google-Extended", "operator": "Google", "category": "training", "robotsControl": true },
+    { "token": "Applebot-Extended", "operator": "Apple", "category": "training", "robotsControl": true }
+  ]
+}

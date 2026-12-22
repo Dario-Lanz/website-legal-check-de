@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // CLI: build the requested PDFs (short and/or long report) and, on request, the prompt
 // for AI coding agents from report.json. report.json lives in <run folder>/daten/; the
-// results go to the run folder. Mock-up pages stay in daten/ as the source of the images.
+// results go to the run folder. Before/after pages stay in daten/ as the source of the images. Deleting the photos is a separate step (scripts/delete-images.mjs), run only after the PDFs are checked.
 // Usage: node scripts/build-reports.mjs --data <run folder>/daten/report.json --prefix 20261107_xyz [--short] [--long [--ki-prompt | --ki-unknown] [--prompt-txt]] [--texts <translated.json>] [--suffix _DE]
 
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -88,6 +88,7 @@ export function resolveKiPrompt(kiPrompt, data, t) {
       question: a.question, assumption: name ? a.no : a.yes,
       evidence: name ? a.evidenceSystem(name) : a.evidenceNone,
       consequence: !name ? a.consequenceYes : (hasClickPaths(name) ? a.consequenceNo : a.consequenceNoGeneric),
+      confirmed: false,
     },
   };
 }
@@ -131,7 +132,7 @@ export async function buildReports(dataFile, prefix, { short = false, long = fal
         results['KI-Prompt'] = { txt: path.join(outDir, promptFile) };
       }
       await build('Langfassung', renderLangfassung(model, { promptChapter: ki.kiPrompt, promptFile }));
-      // Mock-up pages stay in daten/ (source for the images in the PDF), so a rebuild works.
+      // Before/after pages stay in daten/ (source for the images in the PDF). A rebuild needs daten/belege/, so deleting it (scripts/delete-images.mjs) comes only after the build is checked.
     }
   } finally {
     await rm(work, { recursive: true, force: true });

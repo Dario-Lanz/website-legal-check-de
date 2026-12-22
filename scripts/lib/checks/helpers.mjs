@@ -1,7 +1,7 @@
 // Shared helpers for the check modules. A check returns candidate findings; Claude
 // verifies each against the evidence before it goes into the report.
 
-import { classifyPage, LEGAL_TYPES } from '../page-types.mjs';
+import { classifyPage, isPathTyped, LEGAL_TYPES } from '../page-types.mjs';
 import { detectPlatform } from '../platform.mjs';
 import { matchService } from '../third-parties.mjs';
 import { isForeignLanguage, isThirdParty, languagePrefix } from '../url.mjs';
@@ -133,7 +133,10 @@ export function shopEvidence(scan) {
   const found = [];
   const some = (name, test) => { if (test) found.push(name); };
   some('cart-or-checkout-page', pages.some((p) => ['cart', 'checkout'].includes(p.pageType)));
-  some('product-page-with-price', pages.some((p) => ['product', 'shop'].includes(p.pageType)) && pricedPages(pages).length >= 1);
+  const byPath = pages.filter((p) => ['product', 'shop'].includes(p.pageType) && isPathTyped(p));
+  // A page typed only by its Product data needs its own price (120a): SEO plugins mark service pages as Product for review stars.
+  const bySchema = pages.filter((p) => p.pageType === 'product' && !byPath.includes(p));
+  some('product-page-with-price', (byPath.length > 0 && pricedPages(pages).length >= 1) || pricedPages(bySchema).length >= 1);
   some('cart-button', pages.some((p) => p.facts.buttons.some((b) => CART_BUTTON.test(b.text))));
   some('cart-or-checkout-link', pages.some((p) => (p.facts.links ?? []).some((l) => sameSite(p, l) && ['cart', 'checkout'].includes(classifyPage(l.href, l.text)))));
   some('cart-form', pages.some((p) => p.facts.forms.some((f) => CART_FORM_ACTION.test(f.action))));

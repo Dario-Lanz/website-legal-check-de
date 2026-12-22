@@ -6,13 +6,14 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { canonicalPageUrl, isSameSite, isThirdParty, normalizeStartUrl, pageKey } from './url.mjs';
-import { classifyVisitedPage, selectDeepCheckUrls } from './page-types.mjs';
+import { classifyVisitedPage, isPathTyped, selectDeepCheckUrls } from './page-types.mjs';
 import { sampleTargets } from './sample-targets.mjs';
 import { discoverSitemapUrls } from './sitemap.mjs';
 import { isPublicHost } from './public-host.mjs';
 import { matchService } from './third-parties.mjs';
 import { checkTransport } from './transport.mjs';
-import { linkScreenshots, pageFingerprint } from './reuse.mjs';
+import { probeReservation } from './reservation-probe.mjs';
+import { evidenceExists, linkScreenshots, pageFingerprint } from './reuse.mjs';
 import { visitPage } from './visit-page.mjs';
 import { consentRunUrls, runConsentChoices } from './consent-runs.mjs';
 import { closeQuietly } from './timeout.mjs';
@@ -61,6 +62,8 @@ async function runScan(browser, { start, transport, state, opts, evidenceDir, st
   const deepCheck = await crawlSite(context, { start, state, opts, evidenceDir });
   const cookies = await readCookies(context, state);
   await closeQuietly(context);
+  // URH-01: machine-readable reservation against AI training (robots.txt, tdmrep.json); two bounded fetches, outside the browser.
+  state.reservation = await probeReservation(state.site, { allowInternal: opts.allowInternalHosts });
   const consentRuns = await consentChoiceRuns(browser, state, opts);
   // The 'request' event can come before or after the guard's verdict: drop blocked URLs for good here.
   dropBlockedRequests(state, consentRuns);
@@ -170,7 +173,7 @@ async function reuseEarlierScan(context, state, opts, evidenceDir, start) {
     throw new Error(`Earlier scan belongs to ${old.host ?? 'an unknown site'}, not to ${start.hostname}.`);
   }
   adoptLandingHost(state, old.pages?.[0], opts);
-  const reuse = { from: path.basename(opts.reuseFrom), scannedAt: old.scannedAt, unchangedPages: [], changedPages: [] };
+  const reuse = { from: path.basename(opts.reuseFrom), scannedAt: old.scannedAt, unchangedPages: [], changedPages: [], rephotographedPages: [] };
   for (const oldPage of old.pages ?? []) {
     if (timeIsUp(state, opts)) {
       state.notes.push(`Time limit reached, not re-checked: ${oldPage.url}`);
@@ -193,15 +196,19 @@ async function recheckPage(context, state, opts, evidenceDir, { old, oldDataDir,
   const quick = oldPage.error || oldPage.skipped ? null : await visitPage(context, oldPage.url, { ...visitOptions(oldPage.index), light: true });
   const same = quick && !quick.error
     && pageFingerprint(quick.facts, state.requests.slice(mark)) === pageFingerprint(oldPage.facts, old.requests.filter((r) => r.page === oldPage.index));
-  if (same) {
-    state.pages.push({ ...oldPage, screenshots: linkScreenshots(oldPage.screenshots, oldDataDir, path.dirname(evidenceDir)) });
+  // W-001: photos of the earlier run that were deleted are not pointed to; the unchanged page is photographed again.
+  const photosGone = Boolean(same) && !await evidenceExists(oldDataDir, oldPage);
+  if (same && !photosGone) {
+    // Classified again: an earlier version may have typed the page differently (e.g. Wix /product-page/ before v1.20.0).
+    const pageType = classifyVisitedPage(oldPage.finalUrl ?? oldPage.url, oldPage.facts?.title, quick.facts);
+    state.pages.push({ ...oldPage, pageType, screenshots: linkScreenshots(oldPage.screenshots, oldDataDir, path.dirname(evidenceDir)) });
     reuse.unchangedPages.push(oldPage.url);
   } else {
     state.requests.splice(mark);
     const full = await visitPage(context, oldPage.url, visitOptions(oldPage.index));
-    full.pageType = classifyVisitedPage(full.finalUrl ?? oldPage.url, full.facts?.title);
+    full.pageType = classifyVisitedPage(full.finalUrl ?? oldPage.url, full.facts?.title, full.facts);
     state.pages.push(full);
-    reuse.changedPages.push(oldPage.url);
+    (photosGone ? reuse.rephotographedPages : reuse.changedPages).push(oldPage.url);
   }
   await noteNewCookies(context, state);
   await new Promise((resolve) => setTimeout(resolve, opts.delayMs));
@@ -220,7 +227,7 @@ async function crawlPage(context, url, state, opts, evidenceDir) {
   const result = await visitPage(context, canonical, {
     index: state.currentIndex, evidenceDir, timeoutMs: opts.pageTimeoutMs, settleMs: opts.settleMs,
   });
-  result.pageType = classifyVisitedPage(result.finalUrl ?? canonical, result.facts?.title);
+  result.pageType = classifyVisitedPage(result.finalUrl ?? canonical, result.facts?.title, result.facts);
   if (result.finalUrl) state.visited.add(canonicalPageUrl(result.finalUrl, result.finalUrl));
   const finalKey = pageKey(result.finalUrl ?? canonical);
   const scannedIndex = finalKey !== pageKey(canonical) ? state.scannedKeys.get(finalKey) : undefined;
@@ -271,13 +278,21 @@ function describeCookie(cookie, start, firstSeen) {
   };
 }
 
+/**
+ * Page types the sample already covers. A page typed only by Product data (review stars, product lists) does not
+ * cover "product": linked /produkt/ pages are still added by the deeper scan.
+ */
+export function coveredPageTypes(pages) {
+  return new Set(pages.filter((p) => !p.error && (p.pageType !== 'product' || isPathTyped(p))).map((p) => p.pageType));
+}
+
 async function runDeepCheck(state, opts, crawl) {
   const sitemap = await discoverSitemapUrls(state.site, { allowInternal: opts.allowInternalHosts });
   const linked = state.pages.flatMap((p) => p.facts?.links ?? [])
     .filter((l) => isSameSite(l.href, state.site))
     .map((l) => ({ url: canonicalPageUrl(l.href, l.href), text: l.text })).filter((c) => c.url);
   const candidates = [...linked, ...sitemap.urls.map((u) => ({ url: canonicalPageUrl(u, u) })).filter((c) => c.url)];
-  const coveredTypes = new Set(state.pages.filter((p) => !p.error).map((p) => p.pageType));
+  const coveredTypes = coveredPageTypes(state.pages);
   const added = selectDeepCheckUrls(candidates, coveredTypes, state.visited, opts.deepPerType);
   for (const { url } of added) await crawl(url);
   return {
@@ -292,7 +307,7 @@ function buildResult({ start, transport, state, cookies, deepCheck, consentRuns,
     tool: 'website-legal-check-de', scannedAt: new Date(startedAt).toISOString(),
     durationSeconds: Math.round((Date.now() - startedAt) / 1000),
     startUrl: start.toString(), host: start.hostname, consentGiven: false,
-    transport, deepCheck, reuse: state.reuse ?? null, notes: state.notes, cookies,
+    transport, reservation: state.reservation, deepCheck, reuse: state.reuse ?? null, notes: state.notes, cookies,
     requests: state.requests, pages: state.pages, consentRuns,
   };
 }

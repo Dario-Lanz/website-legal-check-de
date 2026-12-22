@@ -1,4 +1,4 @@
-# Mock-up components
+# Before/after components
 
 Insert exactly one component into `{{KORREKTUR_HTML}}` of `templates/mockup.html`. Each component shows only the corrected spot. Do not add features, colours, icons or wording beyond what the finding needs; ask the user first if something else seems useful. Replace `[…]` placeholders with real values from the scan where known; otherwise keep the placeholder. Escape any text taken from the website.
 

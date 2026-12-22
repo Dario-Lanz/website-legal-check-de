@@ -16,7 +16,7 @@ test('normalizeStartUrl adds https and rejects unsafe input', () => {
   assert.equal(normalizeStartUrl(' http://xyz.de/a#top ').toString(), 'http://xyz.de/a');
   assert.throws(() => normalizeStartUrl('file:///etc/passwd'), /Only http and https/);
   assert.throws(() => normalizeStartUrl('javascript://alert(1)'), /Only http and https/);
-  assert.throws(() => normalizeStartUrl('https://user:pw@xyz.de'), /credentials/);
+  assert.throws(() => normalizeStartUrl('https://user:pw@xyz.de'), /credentials/); // validate-skill: ignore (made-up test URL)
   assert.throws(() => normalizeStartUrl(''), /No URL/);
 });
 
@@ -25,7 +25,7 @@ test('third-party and same-site decisions', () => {
   assert.equal(isThirdParty('https://cdn.xyz.de/a.js', 'www.xyz.de'), false);
   assert.equal(isThirdParty('https://fonts.googleapis.com/css', 'www.xyz.de'), true);
   assert.equal(isSameSite('https://xyz.de/impressum', new URL('https://www.xyz.de/')), true);
-  assert.equal(isSameSite('mailto:info@xyz.de', new URL('https://www.xyz.de/')), false);
+  assert.equal(isSameSite('mailto:info@xyz.de', new URL('https://www.xyz.de/')), false); // validate-skill: ignore (made-up test address)
   assert.equal(canonicalPageUrl('/a/#x', new URL('https://xyz.de/')), 'https://xyz.de/a');
 });
 
@@ -161,7 +161,7 @@ const legalScan = (pageType, bodyText, requests = []) => ({
 
 test('IMP-04: legal form without representative or register, chamber professions, outdated TMG reference (decision 59a)', () => {
   const ids = (text) => checkImprintDetails(legalScan('imprint', text)).map((f) => [f.evidence.missing ?? f.evidence.outdated, f.status]);
-  assert.deepEqual(ids('Muster GmbH, Hauptstr. 1, 12345 Berlin. E-Mail: a@x.de'), [['representative', 'hint'], ['register', 'hint']]);
+  assert.deepEqual(ids('Muster GmbH, Hauptstr. 1, 12345 Berlin. E-Mail: a@x.de'), [['representative', 'hint'], ['register', 'hint']]); // validate-skill: ignore (made-up test address)
   assert.deepEqual(ids('Muster GmbH, vertreten durch den Geschäftsführer Max Muster. Registergericht: AG Berlin, HRB 123'), []);
   // "AG" as the register court abbreviation is no legal form; a KG needs a register entry but no representative (§ 5 Abs. 1 Nr. 1: juristische Personen).
   assert.deepEqual(ids('Muster KG, Registergericht: AG Hamburg'), []);

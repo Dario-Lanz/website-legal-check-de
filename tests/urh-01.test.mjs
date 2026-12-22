@@ -1,0 +1,196 @@
+// W-004 (decision 95a): URH-01, a hint (priority 3, no warning-letter marker) when the imprint, terms or privacy policy
+// reserve the use of the content for AI training / text and data mining in words only, and no machine-readable
+// reservation is found (robots.txt rules for AI training crawlers, /.well-known/tdmrep.json, meta tag tdm-reservation).
+
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { checkReservation, hasMachineReadableReservation, RESERVATION_TOPIC, RESERVATION_VERB, statesReservation } from '../scripts/lib/checks/reservation.mjs';
+import { AI_TRAINING_TOKENS, hasTdmReservation, parseRobotsAiRules, probeReservation } from '../scripts/lib/reservation-probe.mjs';
+import { runChecks } from '../scripts/lib/checks/index.mjs';
+import { serveFixture } from './helpers.mjs';
+
+const WORDS = 'Die Nutzung der Inhalte für das Training von KI-Systemen sowie Text und Data Mining ist ausdrücklich vorbehalten (§ 44b UrhG).';
+const page = (index, pageType, bodyText, extra = {}) => ({ index, url: `https://example.de/${pageType}`, pageType, status: 200, screenshots: {}, facts: { bodyText, footerText: '', buttons: [], title: pageType, links: [], forms: [], prices: [], ...extra } });
+const scanWith = (pages, reservation) => ({ startUrl: 'https://example.de/', host: 'example.de', pages, requests: [], cookies: [], transport: {}, reservation });
+const NONE = { robots: { fetched: true, trainingDisallowed: [] }, tdmrep: false };
+const hint = (scan) => checkReservation(scan).filter((f) => f.check === 'URH-01');
+
+test('a reservation in words only: one hint with the pages and no machine-readable form', () => {
+  const found = hint(scanWith([page(0, 'privacy', WORDS), page(1, 'imprint', 'Impressum')], NONE));
+  assert.equal(found.length, 1);
+  assert.equal(found[0].status, 'hint');
+  assert.deepEqual(found[0].pages, ['https://example.de/privacy']);
+  assert.deepEqual(found[0].evidence.machineReadable, { robots: [], tdmrep: false, metaTag: false });
+});
+
+test('robots.txt rules that disallow AI training crawlers: no hint', () => {
+  const scan = scanWith([page(0, 'terms', WORDS)], { robots: { fetched: true, trainingDisallowed: ['GPTBot'] }, tdmrep: false });
+  assert.deepEqual(hint(scan), []);
+});
+
+test('/.well-known/tdmrep.json: no hint', () => {
+  assert.deepEqual(hint(scanWith([page(0, 'imprint', WORDS)], { robots: { fetched: true, trainingDisallowed: [] }, tdmrep: true })), []);
+});
+
+test('the meta tag tdm-reservation: no hint; a value of 0 does not count', () => {
+  assert.deepEqual(hint(scanWith([page(0, 'privacy', WORDS), page(1, 'other', 'x', { tdmReservation: '1' })], NONE)), []);
+  assert.equal(hint(scanWith([page(0, 'privacy', WORDS), page(1, 'other', 'x', { tdmReservation: '0' })], NONE)).length, 1);
+});
+
+test('no reservation in the legal texts: no finding, also without any machine-readable form; ordinary mentions of "training" are no reservation', () => {
+  assert.deepEqual(hint(scanWith([page(0, 'privacy', 'Wir bieten Training für Ihr Team an. Datenschutz.'), page(1, 'imprint', 'Impressum')], NONE)), []);
+  assert.deepEqual(hint(scanWith([page(0, 'other', WORDS)], NONE)), [], 'only imprint, terms and privacy pages count');
+  assert.equal(hint(scanWith([page(0, 'terms', WORDS)], undefined)).length, 1, 'a scan from before v1.20.0 has no probe data: the hint is possible, the evidence says unknown');
+});
+
+test('English wording and robots.txt unreachable: hint with robots fetched false', () => {
+  const found = hint(scanWith([page(0, 'privacy', 'We reserve all rights to text and data mining and the use of this content for AI training.')], { robots: { fetched: false, trainingDisallowed: [] }, tdmrep: false }));
+  assert.equal(found.length, 1);
+  assert.equal(found[0].evidence.robotsFetched, false);
+});
+
+test('runChecks includes URH-01', () => {
+  const result = runChecks(scanWith([page(0, 'privacy', WORDS)], NONE));
+  assert.ok(result.findings.some((f) => f.check === 'URH-01'));
+});
+
+test('helpers: words pattern and machine-readable decision', () => {
+  assert.match(WORDS, RESERVATION_TOPIC);
+  assert.match(WORDS, RESERVATION_VERB);
+  assert.equal(hasMachineReadableReservation(scanWith([], NONE)).any, false);
+});
+
+test('robots.txt parser: training tokens in a group with a Disallow of the root count; * groups, Allow-only groups and other tokens do not', () => {
+  const robots = [
+    'User-agent: *', 'Disallow: /private/', '',
+    'User-agent: GPTBot', 'User-agent: ClaudeBot', 'Disallow: /', '',
+    'user-agent: google-extended', 'Disallow: /', '',
+    'User-agent: CCBot', 'Disallow: /', '',
+    'User-agent: Applebot-Extended', 'Allow: /', 'Disallow:', '',
+  ].join('\n');
+  assert.deepEqual(parseRobotsAiRules(robots), ['ClaudeBot', 'GPTBot', 'Google-Extended']);
+  assert.deepEqual(parseRobotsAiRules(''), []);
+  for (const token of ['GPTBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended']) assert.ok(AI_TRAINING_TOKENS.includes(token), token);
+  assert.ok(!AI_TRAINING_TOKENS.includes('ChatGPT-User') && !AI_TRAINING_TOKENS.includes('CCBot'));
+});
+
+test('common German wordings count: „behält sich … vor“, „verboten“, „nicht zulässig“, „Trainieren von KI“, abbreviations such as „z. B.“', () => {
+  for (const text of [
+    'Der Betreiber behält sich eine Nutzung der Inhalte für kommerzielles Text- und Data-Mining im Sinne von § 44b UrhG ausdrücklich vor.',
+    'Die Nutzung zum Training künstlicher Intelligenz ist verboten.',
+    'Das Training von KI-Systemen (z. B. Sprachmodelle) mit unseren Inhalten ist untersagt.',
+    'Eine Verwendung zum Trainieren von KI-Modellen ist untersagt.',
+    'Text und Data Mining i. S. d. § 44b Abs. 3 UrhG ist nicht zulässig.',
+  ]) assert.equal(statesReservation(text), true, text);
+  assert.equal(statesReservation('Wir behalten uns Änderungen vor. Wir nutzen KI-Training nicht.'), false);
+  for (const text of [
+    'Der Betreiber behält sich die Nutzung für Text und Data Mining gem. § 44b Abs. 3 UrhG ausdrücklich vor.',
+    'Wir behalten uns alle Rechte bzgl. Text und Data Mining vor.',
+    'Wir behalten uns gemäß § 44b Abs. 3 UrhG i. V. m. Art. 4 DSM-Richtlinie das Text und Data Mining ausdrücklich vor.',
+    'Wir behalten uns das sog. Text und Data Mining ausdrücklich vor.',
+    'Wir behalten uns die Nutzung i. S. v. Text und Data Mining vor.',
+    'Wir behalten uns alle Rechte inkl. Text und Data Mining vor.',
+    'Der Anbieter behält sich die Nutzung der Inhalte, insb. KI-Training, vor.',
+    'Text und Data Mining behält sich die Muster GmbH & Co. KG ausdrücklich vor.',
+  ]) assert.equal(statesReservation(text), true, text);
+});
+
+test('no reservation: „Reservierung“, an opt-out of a service, and real sentence ends after „usw.“, „etc.“ or „lit. a.“', () => {
+  for (const text of [
+    'Bei der Reservierung eines Tisches nutzen wir kein Training von KI.',
+    'Ihre Daten werden nicht zum Training von KI-Modellen verwendet (Opt-out bei einem Dienst aktiviert).',
+    'Dabei nutzen wir kein KI-Training usw. Änderungen und Irrtümer vorbehalten.',
+    'Dabei nutzen wir kein KI-Training etc. Änderungen und Irrtümer vorbehalten.',
+    'Rechtsgrundlage für das Training von KI ist Art. 6 Abs. 1 lit. a. Änderungen dieser Erklärung bleiben vorbehalten.',
+  ]) assert.equal(statesReservation(text), false, text);
+  assert.equal(statesReservation('We reserve the right to use of this content for AI training.'), true);
+});
+
+test('meta tag tdm-reservation counts only with the value 1', () => {
+  assert.equal(hint(scanWith([page(0, 'privacy', WORDS), page(1, 'other', 'x', { tdmReservation: '' })], NONE)).length, 1);
+  assert.equal(hint(scanWith([page(0, 'privacy', WORDS), page(1, 'other', 'x', { tdmReservation: 'ja' })], NONE)).length, 1);
+  assert.deepEqual(hint(scanWith([page(0, 'privacy', WORDS), page(1, 'other', 'x', { tdmReservation: ' 1 ' })], NONE)), []);
+});
+
+test('robots.txt parser: "User-agent: *" with "Disallow: /" counts as a machine-readable reservation (decision F-0197a)', () => {
+  assert.deepEqual(parseRobotsAiRules('User-agent: *\nDisallow: /\n'), ['*']);
+  assert.deepEqual(parseRobotsAiRules('User-agent: *\nDisallow: /*\n\nUser-agent: GPTBot\nDisallow: /\n'), ['*', 'GPTBot']);
+});
+
+test('robots.txt parser: "*" does not count when an AI training crawler is explicitly allowed (decision F-0125a)', () => {
+  assert.deepEqual(parseRobotsAiRules('User-agent: *\nDisallow: /\n\nUser-agent: GPTBot\nAllow: /\n'), []);
+  assert.deepEqual(parseRobotsAiRules('User-agent: *\nDisallow: /\n\nUser-agent: GPTBot\nDisallow:\n'), []);
+  assert.deepEqual(parseRobotsAiRules('User-agent: *\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /wp-admin/\n'), [], 'own group without a root rule overrides "*"');
+  assert.deepEqual(parseRobotsAiRules('User-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nDisallow: /\n\nUser-agent: *\nDisallow: /\n'), ['ClaudeBot']);
+  assert.deepEqual(parseRobotsAiRules('User-agent: *\nDisallow: /\n\nUser-agent: Googlebot\nAllow: /\n'), ['*'], 'a search crawler allowed is no AI training crawler');
+});
+
+test('robots.txt parser: an Allow of the root of the same length wins, product tokens may carry a version, lone CR ends a line', () => {
+  assert.deepEqual(parseRobotsAiRules('User-agent: *\nAllow: /\nDisallow: /\n'), []);
+  assert.deepEqual(parseRobotsAiRules('User-agent: GPTBot\nDisallow: /\nAllow: /\n'), []);
+  assert.deepEqual(parseRobotsAiRules('User-agent: GPTBot\nAllow: /\nDisallow: /*\n'), ['GPTBot'], 'the longer rule wins');
+  assert.deepEqual(parseRobotsAiRules('User-agent: GPTBot/1.1\nDisallow: /\n'), ['GPTBot']);
+  assert.deepEqual(parseRobotsAiRules('User-agent: *\nDisallow: /\n\nUser-agent: GPTBot/1.1\nAllow: /\n'), []);
+  assert.deepEqual(parseRobotsAiRules('User-agent: GPTBot\rDisallow: /\r'), ['GPTBot']);
+  assert.deepEqual(parseRobotsAiRules('User-agent: *\nDisallow: /wp-admin/\n'), []);
+  const scan = scanWith([page(0, 'terms', WORDS)], { robots: { fetched: true, trainingDisallowed: ['*'] }, tdmrep: false });
+  assert.deepEqual(hint(scan), []);
+});
+
+test('probe: reads robots.txt and tdmrep.json of a local site; invalid JSON, an HTML answer or a tdmrep.json without reservation is no tdmrep.json', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'wlc-urh-'));
+  await mkdir(path.join(root, '.well-known'));
+  await writeFile(path.join(root, 'robots.txt'), 'User-agent: GPTBot\nDisallow: /\n');
+  await writeFile(path.join(root, '.well-known', 'tdmrep.json'), '[{"location": "/", "tdm-reservation": 1}]');
+  const server = await serveFixture(root);
+  try {
+    assert.deepEqual(await probeReservation(new URL(server.base), { allowInternal: true }), { robots: { fetched: true, trainingDisallowed: ['GPTBot'] }, tdmrep: true });
+    await writeFile(path.join(root, '.well-known', 'tdmrep.json'), '<html>nicht gefunden</html>');
+    assert.equal((await probeReservation(new URL(server.base), { allowInternal: true })).tdmrep, false);
+    await rm(path.join(root, 'robots.txt'));
+    assert.deepEqual((await probeReservation(new URL(server.base), { allowInternal: true })).robots, { fetched: false, trainingDisallowed: [] });
+  } finally {
+    await server.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('data/ai-crawlers.json: training tokens only from the sister skill list, with its sources named', async () => {
+  const data = JSON.parse(await readFile(new URL('../data/ai-crawlers.json', import.meta.url), 'utf8'));
+  assert.match(data._comment, /developers\.openai\.com\/api\/docs\/bots/);
+  assert.match(data._comment, /rfc-editor\.org\/rfc\/rfc9309/);
+  assert.ok(data.tokens.every((t) => t.category === 'training' || t.robotsControl));
+  assert.deepEqual(AI_TRAINING_TOKENS, data.tokens.map((t) => t.token));
+});
+
+test('false positives: a word that merely ends in "ki"/"ai", a reservation verb in another sentence, and visitors\' rights are no reservation', () => {
+  for (const text of [
+    'Unser Ski-Training für Kinder. Änderungen vorbehalten.',
+    'Wir nutzen Ihre Daten nicht zum Training von KI. Sie können der Verarbeitung widersprechen.',
+    'Taiki training für Anfänger. Alle Rechte vorbehalten.',
+    'Mai Training im Park. Änderungen vorbehalten.',
+    'Text und Data Mining ist ein Forschungsfeld. Preisänderungen vorbehalten.',
+  ]) assert.equal(statesReservation(text), false, text);
+  for (const text of [
+    'Wir behalten uns die Nutzung für das Training von KI ausdrücklich vor, sie ist vorbehalten.',
+    'Die Nutzung der Inhalte für KI-Training ist untersagt.',
+    'Text and data mining is reserved (§ 44b UrhG).',
+  ]) assert.equal(statesReservation(text), true, text);
+  const scan = scanWith([page(0, 'privacy', 'Unser Ski-Training für Kinder. Änderungen vorbehalten.')], NONE);
+  assert.deepEqual(hint(scan), []);
+});
+
+test('robots.txt: a rule for one folder is no reservation; "/*" counts as the root', () => {
+  assert.deepEqual(parseRobotsAiRules('User-agent: GPTBot\nDisallow: /wp-admin/\n'), []);
+  assert.deepEqual(parseRobotsAiRules('User-agent: GPTBot\nDisallow: /wp-admin/\nDisallow: /\n'), ['GPTBot']);
+  assert.deepEqual(parseRobotsAiRules('User-agent: ClaudeBot\nDisallow: /*\n'), ['ClaudeBot']);
+});
+
+test('tdmrep.json: only an entry with tdm-reservation 1 counts; {}, [], 0 and non-JSON do not', () => {
+  assert.equal(hasTdmReservation('[{"location": "/", "tdm-reservation": 1}]'), true);
+  assert.equal(hasTdmReservation('[{"location": "/a/", "tdm-reservation": 0}, {"location": "/", "tdm-reservation": 1}]'), true);
+  for (const text of ['{}', '[]', '[{"location": "/", "tdm-reservation": 0}]', '{"tdm-reservation": 1}', '[null]', '<html>', '']) assert.equal(hasTdmReservation(text), false, text);
+});

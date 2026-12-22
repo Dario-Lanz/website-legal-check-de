@@ -89,6 +89,7 @@ test('AI question answered with U: the detected system decides and becomes an as
   const custom = resolveKiPrompt('unknown', { platform: null }, t);
   assert.equal(custom.kiPrompt, true);
   assert.match(custom.assumption.consequence, /Prompt/);
+  assert.deepEqual([builder.assumption.confirmed, custom.assumption.confirmed], [false, false], 'nobody confirmed it (W-009, F-0126a)');
   assert.equal(resolveKiPrompt('unknown', {}, texts('en')).assumption.question, 'Website built with AI (vibe coding)?');
 });
 

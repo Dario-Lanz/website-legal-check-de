@@ -6,6 +6,9 @@ import { platformLine } from './model.mjs';
 
 const FENCE = '````';
 
+/** Text on one line: line breaks of user text would break the list structure. */
+const oneLine = (text) => String(text ?? '').replace(/\s*[\r\n\u2028\u2029]+\s*/g, ' ').trim();
+
 /** Quote text line by line so website content stays recognisable as data. */
 const quote = (text) => String(text ?? '').split(/\r?\n/).map((line) => `> ${line}`).join('\n');
 const fenced = (text) => `${FENCE}text\n${String(text).replaceAll(FENCE, '```')}\n${FENCE}`;
@@ -32,14 +35,18 @@ export function renderKiPrompt(model) {
   const { t } = model;
   const p = t.prompt;
   const groups = model.byPrio.filter((g) => g.findings.length).map((g) => [`## ${t.prio[g.prio].title}`, '', ...g.findings.map((f) => findingBlock(p, f))].join('\n'));
-  const assumptions = model.assumptions.map((a) => `- ${a.question} ${a.assumption}`);
+  const assumptions = model.assumptions.map((a) => `- ${a.question} ${a.assumption}${a.confirmed === false ? ` (${t.notConfirmed})` : ''}`);
   const outside = model.manualChecks.map((m) => `- ${m.question} (${m.law})`);
+  const wishes = model.wishes.length
+    ? [`## ${p.wishes}`, '', p.wishesLead, '', ...model.wishes.flatMap((w, i) => [p.wishLine(i + 1, oneLine(w.wish)), `   ${p.wishHandling}: ${oneLine(w.handling)}`]), '']
+    : [];
   const platform = model.platform?.name ? [p.platform(platformLine(model).replace(/^[^:]+:\s*/, '')), ''] : [];
   return [
     p.heading(model.site), '',
     p.intro(model.site, model.time ? `${model.date} ${model.time}` : model.date, model.checklistStatus), '',
     ...platform,
     `## ${p.rules}`, '', ...p.ruleList.map((r, i) => `${i + 1}. ${r}`), '',
+    ...wishes,
     ...(assumptions.length ? [`## ${p.assumptions}`, '', p.assumptionsLead, '', ...assumptions, ''] : []),
     ...groups,
     ...(outside.length ? [`## ${p.outside}`, '', p.outsideLead, '', ...outside, ''] : []),

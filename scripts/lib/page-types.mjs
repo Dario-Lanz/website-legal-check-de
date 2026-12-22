@@ -15,7 +15,7 @@ export const PAGE_TYPE_PATTERNS = [
   ['cart', /warenkorb|\bcart\b|\bbasket\b|einkaufswagen/i],
   ['account', /\b(login|anmelden|konto|account|mein-konto|registrieren|register)\b/i],
   ['shop', /\/(shop|store|merch)\/?(\s|$)/i],
-  ['product', /\/(produkt|product|products|produkte|artikel|item)\/|\b(order|bestellen|jetzt kaufen|buy now|in den warenkorb)\b/i],
+  ['product', /\/(produkt|product|products|product-page|produkte|artikel|item)\/|\b(order|bestellen|jetzt kaufen|buy now|in den warenkorb)\b/i],
   ['contact', /kontakt|contact/i],
   ['blog', /\/(blog|news|aktuelles|magazin|beitrag|posts?)\//i],
 ];
@@ -23,11 +23,17 @@ export const PAGE_TYPE_PATTERNS = [
 /** Page types worth one to three extra pages in the deep check (decision 15a). */
 export const DEEP_CHECK_TYPES = ['product', 'cart', 'checkout', 'account', 'contact', 'blog'];
 
+/** True when a page's type comes from its URL path, not from its Product data (decision 120a). */
+export const isPathTyped = (page) => page.pageType === classifyPage(page.finalUrl ?? page.url);
+
+/** Page types that schema.org Product data turns into a product page (decisions 117a, 121a). */
+const SCHEMA_OVERRIDES = ['other', 'contact', 'account'];
+
 /** Legal page types the report needs; they are always added when linked. */
 export const LEGAL_TYPES = ['imprint', 'privacy', 'withdrawal', 'terms', 'dispute', 'accessibility'];
 
 /** Blog and product paths: a legal word in them ("5-datenschutz-tipps", "privacy-folie") names a topic, not a legal page. */
-const NON_LEGAL_PATH = /\/(blog|news|aktuelles|magazin|beitrag|posts?|produkt|product|products|produkte|artikel|item)\//i;
+const NON_LEGAL_PATH = /\/(blog|news|aktuelles|magazin|beitrag|posts?|produkt|product|products|product-page|produkte|artikel|item)\//i;
 
 /**
  * @param {string} url
@@ -47,9 +53,17 @@ export function classifyPage(url, linkText = '') {
  * the page type ("bestellen", "kasse" in titles and texts of ordinary pages are not shop signals).
  * @param {string} url
  * @param {string} [title]
+ * @param {{productSchema?: boolean}} [facts] page facts from collect-page.mjs
  * @returns {string} page type or "other"
  */
-export function classifyVisitedPage(url, title = '') {
+export function classifyVisitedPage(url, title = '', facts = {}) {
+  const byType = classifyByPathAndTitle(url, title);
+  // schema.org Product data marks a product page (117a); it also overrides contact and account, whose path words
+  // misfire on shop paths such as /kontaktlinsen-tageslinsen (121a). Legal, cart, checkout, shop and blog pages keep their type.
+  return facts?.productSchema === true && SCHEMA_OVERRIDES.includes(byType) ? 'product' : byType;
+}
+
+function classifyByPathAndTitle(url, title) {
   const byPath = classifyPage(url);
   if (byPath !== 'other') return byPath;
   let pathname = '/';

@@ -1,0 +1,4 @@
+# Ideenliste
+
+| Datum | Idee | Notiz |
+|---|---|---|

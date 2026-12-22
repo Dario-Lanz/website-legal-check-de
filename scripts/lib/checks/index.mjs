@@ -5,6 +5,7 @@ import { checkConsent } from './consent.mjs';
 import { checkConsentChoice } from './consent-choice.mjs';
 import { checkImprintDetails, checkPolicyContent } from './legal-content.mjs';
 import { checkLegalPages } from './legal-pages.mjs';
+import { checkReservation } from './reservation.mjs';
 import { checkScriptTags } from './script-tags.mjs';
 import { checkShop } from './shop.mjs';
 import { checkSite } from './site.mjs';
@@ -27,6 +28,7 @@ export function runChecks(scan) {
     ...checkShop(scan),
     ...checkScriptTags(scan),
     ...checkSite(scan),
+    ...checkReservation(scan),
   ].sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
   const pages = scan.pages.filter((p) => !p.error && !p.skipped);
   return {

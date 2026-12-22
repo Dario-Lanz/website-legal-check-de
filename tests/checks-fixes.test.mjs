@@ -157,12 +157,12 @@ test('no scanned page: no "ok" legal links and no crash in the consent check', (
 test('IMP-02/03: copyright years are no postal code, "privat" is no VAT ID', () => {
   const run = (text) => checkLegalPages(scanOf([page(1, 'https://x.de/impressum', 'imprint', { facts: { bodyText: text } })]));
   const has = (results, check, status) => results.some((f) => f.check === check && f.status === status);
-  const results = run('© 2024 Muster, privat, info@x.de');
+  const results = run('© 2024 Muster, privat, info@x.de'); // validate-skill: ignore (made-up test address)
   assert.ok(has(results, 'IMP-02', 'hint'));
   assert.ok(has(results, 'IMP-03', 'hint'));
-  const austria = run('Muster, 1010 Wien, info@x.de, UID ATU1, USt-IdNr');
+  const austria = run('Muster, 1010 Wien, info@x.de, UID ATU1, USt-IdNr'); // validate-skill: ignore (made-up test address)
   assert.ok(!has(austria, 'IMP-02', 'hint'));
-  assert.ok(!has(run('Muster, A-1010 Wien, info@x.de'), 'IMP-02', 'hint'));
+  assert.ok(!has(run('Muster, A-1010 Wien, info@x.de'), 'IMP-02', 'hint')); // validate-skill: ignore (made-up test address)
 });
 
 // Finding 20

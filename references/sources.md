@@ -121,3 +121,10 @@ Sources status: 2026-11-07. Every source below was fetched successfully on 2026-
 | SRC-94 | IT-Recht Kanzlei: warning letter over missing GPSR manufacturer data – **secondary** | https://www.it-recht-kanzlei.de/achtung-abmahnung-fehlende-angaben-hersteller-nach-gpsr.html | 2026-11-07 | GPSR-01: background only; never cite alone |
 | SRC-95 | Shopify developer documentation: storefront script tag deprecation (also changelog post of 24.08.2026, https://shopify.dev/changelog/online-store-script-tags-deprecation) – **platform source** | https://shopify.dev/docs/apps/build/online-store/script-tag-deprecation/storefront | 2026-11-16 | TDD-08: 1 October 2026 no create/update, 1 March 2027 no storefront injection; replacements app embed block / web pixel; admin-created custom apps have no extension replacement |
 | SRC-96 | eRecht24: list of tools and plugins covered by its privacy policy generator (section 15 of the page) and the linked service pages – **secondary** | https://www.e-recht24.de/muster-datenschutzerklaerung.html | 2026-11-10 | Data: selection of the services added to `data/third-parties.json` (decision 57a). Not a legal source; never cite in a report. Hosts and providers come from the vendors' own pages (`provider.source`), not from eRecht24 |
+
+## Reservation against text and data mining (W-004, URH-01)
+
+| ID | Title | URL | Retrieved | Helps with |
+|---|---|---|---|---|
+| SRC-97 | § 44b UrhG (text and data mining; Abs. 3: a reservation for works accessible online is effective only in machine-readable form) | https://www.gesetze-im-internet.de/urhg/__44b.html | 2026-11-26 | URH-01 |
+| SRC-98 | heise: OLG Hamburg, 5 U 104/24 – a reservation of use in plain language alone is not sufficient (report of 11.12.2025; revision to the BGH allowed, outcome UNVERIFIED) – **secondary** | https://www.heise.de/en/news/AI-Training-Plain-language-reservation-of-use-not-sufficient-for-OLG-Hamburg-11111575.html | 2026-11-26 | URH-01: background on the court decision; the court's own press release was not readable; cite only with the note „Pressebericht“ |

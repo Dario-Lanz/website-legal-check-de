@@ -85,7 +85,7 @@ Recommendation for German reports: put table captions above and figure captions 
 - **Long report (convention for academic work):** the title page carries no number. The front matter (table of contents, lists of figures, tables and abbreviations) is numbered in Roman numerals, and the TOC is page II. The main text, bibliography and appendix are numbered 1, 2, 3 … in Arabic numerals (S5; S6 is similar). For a business report, plain Arabic numbering throughout is acceptable; that is a design choice, not a rule.
 - **"Seite x von y":** DIN 5008 allows "Seite 2 von 3", preferably at the right margin. If the numbering starts at "Seite 1 von 2", the first page gets a number as well. This is stated for **letters** in a secondary report (S16). The general page-numbering rule (DIN 5008 §20.17) and the header/footer rule (§18.5) are UNVERIFIED (S1).
 - **Order of the lists:** the lists of figures, tables and abbreviations come **directly after the TOC**, each on a new page (S5). The lists of figures and tables give number, title and page, without units or sources (S5, S6). Appendix items are left out of these lists in S6 but counted in S5, so check before choosing. Abbreviations are sorted alphabetically and spelled out at first use (S5). The bibliography or source list goes after the main text (S5).
-- Every main chapter starts on a new page (S6); this is a convention.
+- Every main chapter starts on a new page (S6); this is a convention. The skill design-applying-rules applies it only to documents of 15 pages or more (its rule D22).
 
 ## 6. Legibility
 | Rule | Type | Source |

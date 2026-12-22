@@ -99,13 +99,14 @@ function findingChapter(t, f, counters, sourceNo) {
     `<section class="chapter" id="bef-${f.no}"><h2>${f.no}. ${esc(f.title)} ${tag}</h2>${warn}`,
     counters.table(t.long.profile(f.no), rows),
     ...f.figures.map((fig) => counters.figure(fig.src, fig.caption)),
-    `<h3>${t.long.steps}</h3><ol class="steps">${f.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`,
   ];
-  if (f.draft) {
-    parts.push(`<h3>${t.long.draft}</h3><div class="draft"><p class="draft-label">${t.long.draftLabel}</p>${esc(f.draft)}</div>`);
-  }
+  // Fixed order in every finding (W-005, decision 84a): profile, figures (evidence, then before/after image), steps, text draft, sources.
   if (f.mockupImage) {
     parts.push(`<h3>${t.long.mockup}</h3>${counters.figure(f.mockupImage, t.long.mockupCaption(f.mockup.description))}`);
+  }
+  parts.push(`<h3>${t.long.steps}</h3><ol class="steps">${f.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`);
+  if (f.draft) {
+    parts.push(`<h3>${t.long.draft}</h3><div class="draft"><p class="draft-label">${t.long.draftLabel}</p>${esc(f.draft)}</div>`);
   }
   if (f.sources.length > 0) {
     parts.push(`<h3>${t.long.officialSources}</h3><ul>${f.sources.map((s) => `<li>[${sourceNo(s)}] ${link(s.url, s.title)} – ${esc(s.use)} (${esc(t.retrieved(s.retrieved ?? ''))})</li>`).join('')}</ul>`);
@@ -137,11 +138,14 @@ ${promptFile ? `<p>${t.long.promptFile(file)}</p>` : ''}
 function manualChapter(model, counters) {
   const { t } = model;
   const checks = model.manualChecks.map((m) => `<li>${esc(m.question)} (${esc(m.law)})</li>`).join('');
-  const rows = model.assumptions.map((a) => `<tr><td>${esc(a.question)}</td><td>${esc(a.assumption)}</td><td>${esc(a.evidence)}</td><td>${esc(a.consequence)}</td></tr>`).join('');
+  const rows = model.assumptions.map((a) => `<tr><td>${esc(a.question)}</td><td>${esc(a.assumption)}${a.confirmed === false ? ` (${esc(t.notConfirmed)})` : ''}</td><td>${esc(a.evidence)}</td><td>${esc(a.consequence)}</td></tr>`).join('');
+  const wishRows = model.wishes.map((w) => `<tr><td>${esc(w.wish)}</td><td>${esc(w.handling)}</td></tr>`).join('');
+  const wishHead = `<thead><tr>${t.long.wishesHead.map((h) => `<th>${h}</th>`).join('')}</tr></thead>`;
   const head = `<thead><tr>${t.long.assumptionsHead.map((h) => `<th>${h}</th>`).join('')}</tr></thead>`;
   return `<section class="chapter" id="manuell"><h1>${t.long.manual}</h1>
 <p class="lead">${t.long.manualLead}</p><ul>${checks}</ul>
 ${rows ? `<h3>${t.long.assumptions}</h3><p>${t.long.assumptionsLead}</p>${counters.table(t.long.assumptions, rows, head)}` : ''}
+${wishRows ? `<h3>${t.long.wishes}</h3><p>${t.long.wishesLead}</p>${counters.table(t.long.wishes, wishRows, wishHead)}` : ''}
 </section>`;
 }
 
@@ -156,8 +160,9 @@ function scopeChapter(model) {
 <p><strong>${t.long.unverified}</strong></p>${list(u.unverified ?? [])}
 <p><strong>${t.long.todo}</strong></p>${list(u.todo ?? [])}` : '';
   return `<section class="chapter" id="umfang"><h1>${t.long.scope}</h1>
+<p class="lead">${t.long.scopeLead}</p>
 <h3>${t.long.scopeScope}</h3>${list([t.long.pagesScanned(model.pagesScanned), platformLine(model), ...model.scanNotes])}
-<h3>${t.long.okChecks}</h3>${list(model.okChecks)}
+<h3>${t.long.okChecks}</h3>${model.okChecks.length ? `<p>${model.okChecks.map(esc).join(', ')}</p>` : `<p>${t.none}</p>`}
 <h3>${t.long.dropped}</h3>${list(model.dropped)}
 ${update}</section>`;
 }
@@ -171,11 +176,11 @@ ${(u.sources ?? []).length ? `<ul>${u.sources.map((s) => `<li>[${sourceNo(s)}] $
 <p class="lead">${t.long.upcomingLead}</p>${items || `<p>${t.long.upcomingNone}</p>`}</section>`;
 }
 
-function listChapter(t, id, title, items, prefix) {
+function listChapter(t, id, title, lead, items, prefix) {
   const body = items.length
     ? `<ol class="toc-like">${items.map((i) => `<li><a href="#${i.id}"><span class="t">${prefix} ${i.no}: ${esc(i.caption)}</span></a></li>`).join('')}</ol>`
     : `<p>${t.noEntries}</p>`;
-  return `<section class="chapter toc" id="${id}"><h1>${title}</h1>${body}</section>`;
+  return `<section class="chapter toc" id="${id}"><h1>${title}</h1><p class="lead">${lead}</p>${body}</section>`;
 }
 
 function abbreviationChapter(t, text, counters) {
@@ -185,7 +190,7 @@ function abbreviationChapter(t, text, counters) {
     `<tr><td>Prio 1–3</td><td>${t.long.prioLegend}</td></tr>`,
     ...used.map((a) => `<tr><td>${esc(a.short)}</td><td>${esc(longOf(a, t))}</td></tr>`)].join('');
   const head = `<thead><tr><th>${t.long.abbrevHead[0]}</th><th>${t.long.abbrevHead[1]}</th></tr></thead>`;
-  return `<section class="chapter" id="kurzzeichen"><h1>${t.long.abbreviations}</h1>${counters.table(t.long.abbrevCaption, rows, head)}</section>`;
+  return `<section class="chapter" id="kurzzeichen"><h1>${t.long.abbreviations}</h1><p class="lead">${t.long.abbreviationsLead}</p>${counters.table(t.long.abbrevCaption, rows, head)}</section>`;
 }
 
 function tocEntries(model, withPrompt) {
@@ -218,8 +223,8 @@ export function renderLangfassung(model, { promptChapter: withPrompt = false, pr
   const { t: _t, ...content } = model;
   const abbrev = abbreviationChapter(t, JSON.stringify(content), counters);
   const body = [prioChapters(model, counters, sourceNo), promptChapter(model, showPrompt, promptFile), manualChapter(model, counters), scopeChapter(model), upcomingChapter(model, sourceNo)].join('\n');
-  const sourceList = `<section class="chapter" id="quellen"><h1>${t.long.sources}</h1><ol class="sources">${sources.map((s) => `<li id="q-${s.no}">${link(s.url, s.title)}<br>${esc(s.url)} – ${esc(t.retrieved(s.retrieved ?? ''))}</li>`).join('')}</ol></section>`;
-  const disclaimer = `<section class="chapter" id="rechtshinweis"><h1>${t.long.disclaimer}</h1>${t.disclaimer.map((p) => `<p>${esc(p)}</p>`).join('')}</section>`;
+  const sourceList = `<section class="chapter" id="quellen"><h1>${t.long.sources}</h1><p class="lead">${t.long.sourcesLead}</p><ol class="sources">${sources.map((s) => `<li id="q-${s.no}">${link(s.url, s.title)}<br>${esc(s.url)} – ${esc(t.retrieved(s.retrieved ?? ''))}</li>`).join('')}</ol></section>`;
+  const disclaimer = `<section class="chapter" id="rechtshinweis"><h1>${t.long.disclaimer}</h1><p class="lead">${t.long.disclaimerLead}</p>${t.disclaimer.map((p) => `<p>${esc(p)}</p>`).join('')}</section>`;
   return `<!doctype html><html lang="${t.lang}"><head><meta charset="utf-8"><title>${t.files.long} ${esc(model.site)}</title><style>${css(t, model.site)}</style></head><body>
 <section class="cover"><h1>${esc(t.long.title(model.site))}</h1>
 <p class="meta">${esc(t.meta(model.date, model.time, model.pagesScanned, model.checklistStatus))}</p>
@@ -230,8 +235,8 @@ ${toolRow(t, 'meta')}
 <section class="toc" id="inhalt"><h2>${t.long.toc}</h2>${tocEntries(model, showPrompt)}</section></section>
 ${abbrev}
 ${body}
-${listChapter(t, 'abbildungen', t.long.figures, counters.figures, t.long.figure)}
-${listChapter(t, 'tabellen', t.long.tables, counters.tables, t.long.table)}
+${listChapter(t, 'abbildungen', t.long.figures, t.long.figuresLead, counters.figures, t.long.figure)}
+${listChapter(t, 'tabellen', t.long.tables, t.long.tablesLead, counters.tables, t.long.table)}
 ${sourceList}
 ${disclaimer}
 </body></html>`;

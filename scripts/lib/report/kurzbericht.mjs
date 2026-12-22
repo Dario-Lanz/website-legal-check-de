@@ -58,7 +58,7 @@ export function renderKurzbericht(model, { withLong = true } = {}) {
   const gaps = model.findings.filter((f) => f.kind === 'gap').length;
   const checks = model.findings.length - gaps;
   const assumptions = model.assumptions.length > 0
-    ? model.assumptions.map((a) => `${esc(a.question)} ${esc(a.assumption)} (${esc(a.evidence)})`).join('; ')
+    ? model.assumptions.map((a) => `${esc(a.question)} ${esc(a.assumption)} (${esc(a.evidence)}${a.confirmed === false ? `; ${esc(t.notConfirmed)}` : ''})`).join('; ')
     : t.short.noAssumptions;
   const hasWarn = model.findings.some((f) => f.abmahnung);
   return `<!doctype html><html lang="${t.lang}"><head><meta charset="utf-8"><title>${t.files.short} ${esc(model.site)}</title><style>${css(t)}</style></head><body>
@@ -70,6 +70,7 @@ ${toolRow(t, 'meta tool')}
 <p class="intro">${esc([t.short.intro, withLong ? t.short.introLong : '', t.short.introStatus].filter(Boolean).join(' ')).replace('⚠', ABMAHN_ICON)}</p>
 <div class="summary"><div><strong>${gaps}</strong>${t.short.gaps}</div><div><strong>${checks}</strong>${t.short.checks}</div></div>
 <p class="meta"><strong>${t.short.assumptions}:</strong> ${assumptions}</p>
+${model.wishes.length > 0 ? `<p class="meta"><strong>${t.short.wishes}:</strong> ${model.wishes.map((w) => `${esc(w.wish)} (${esc(w.handling)})`).join('; ')}</p>` : ''}
 ${model.byPrio.map((g) => prioSection(t, g)).join('\n')}
 ${hasWarn ? `<p class="legend">${ABMAHN_ICON}${esc(t.abmahnNote)}</p>` : ''}
 ${upcomingSection(t, model.upcoming)}

@@ -55,6 +55,29 @@ function checkFinding(f, index) {
   checkSources(f.sources, `${where}.sources`);
 }
 
+/** Most wishes the report lists (question 7 takes one free text; this bounds the list). */
+const MAX_WISHES = 30;
+
+const isText = (v) => typeof v === 'string' && v.trim() !== '';
+
+/** Wishes of the free-text question (W-003): a non-empty list of { wish, handling } texts, handling saying how each wish was dealt with. */
+function checkWishes(wishes) {
+  if (wishes === undefined || wishes === null) return;
+  if (!Array.isArray(wishes) || wishes.length === 0 || wishes.length > MAX_WISHES) throw new Error(`report.json: "wishes" must be a list of 1 to ${MAX_WISHES} items`);
+  wishes.forEach((item, i) => {
+    if (!item || typeof item !== 'object' || !isText(item.wish)) throw new Error(`report.json: "wishes"[${i}].wish must be a text`);
+    if (!isText(item.handling)) throw new Error(`report.json: "wishes"[${i}].handling must be a text (how the wish was handled)`);
+  });
+}
+
+/** Scope assumptions: "confirmed" is required (decision F-0126a), true (user confirmed or corrected, W-009) or false (nobody could answer). */
+function checkAssumptions(assumptions) {
+  if (assumptions !== undefined && !Array.isArray(assumptions)) throw new Error('report.json: assumptions must be a list');
+  (assumptions ?? []).forEach((a, i) => {
+    if (typeof a?.confirmed !== 'boolean') throw new Error(`report.json: assumptions[${i}].confirmed is required and must be true or false`);
+  });
+}
+
 /** Every cited source needs title, URL, use and the date it was fetched (decision 98a). */
 function checkSources(sources, where) {
   for (const s of sources ?? []) requireFields(s, ['title', 'url', 'use', 'retrieved'], where);
@@ -69,6 +92,8 @@ function checkSources(sources, where) {
 export function buildModel(data, customTexts) {
   requireFields(data, ['site', 'date', 'pagesScanned', 'checklistStatus', 'findings'], 'report');
   data.findings.forEach(checkFinding);
+  checkWishes(data.wishes);
+  checkAssumptions(data.assumptions);
   (data.upcoming ?? []).forEach((u, i) => checkSources(u.sources, `upcoming[${i}].sources`));
   const findings = PRIORITIES.flatMap((prio) => data.findings.filter((f) => f.prio === prio))
     .map((f, i) => ({ ...f, no: i + 1, steps: f.steps ?? [], figures: f.figures ?? [], sources: f.sources ?? [], abmahnung: Boolean(f.abmahnung) }));
@@ -78,7 +103,7 @@ export function buildModel(data, customTexts) {
   return {
     language, t, platform: data.platform ?? null,
     site: data.site, date: data.date, time: data.time ?? null, pagesScanned: data.pagesScanned, checklistStatus: data.checklistStatus,
-    assumptions: data.assumptions ?? [], manualChecks: data.manualChecks ?? [], upcoming: data.upcoming ?? [],
+    assumptions: data.assumptions ?? [], wishes: data.wishes ?? [], manualChecks: data.manualChecks ?? [], upcoming: data.upcoming ?? [],
     scanNotes: data.scanNotes ?? [], okChecks: data.okChecks ?? [], dropped: data.dropped ?? [], sourceUpdate: data.sourceUpdate ?? null,
     findings, byPrio: PRIORITIES.map((prio) => ({ prio, findings: findings.filter((f) => f.prio === prio) })),
   };

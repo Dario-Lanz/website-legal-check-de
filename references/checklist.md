@@ -24,7 +24,7 @@ General moves:
 
 ## Scope assumptions
 
-The skill never asks the user scope questions. Claude decides from site evidence; without clear evidence it assumes the case in which the duty applies. Every assumption goes into „Annahmen zum Geltungsbereich“ (question, assumption, evidence, consequence) and as one line into the short report; dependent findings say „unter der Annahme, dass …“.
+Claude derives the scope assumptions from site evidence; without clear evidence it assumes the case in which the duty applies. The user confirms or corrects them once after the scan (W-009, SKILL.md step 4); the skill asks no other scope questions. Every assumption goes into „Annahmen zum Geltungsbereich“ (question, assumption, evidence, consequence, confirmed) and as one line into the short report; dependent findings say „unter der Annahme, dass …“.
 
 | ID | Question | Evidence for "duty applies" | Evidence against | Default | Affects |
 |---|---|---|---|---|---|
@@ -42,7 +42,7 @@ The skill never asks the user scope questions. Claude decides from site evidence
 
 ## Automatic checks
 
-Scope of the scanner for all checks: "scanned pages" are the pages that loaded without error and were not skipped. The scan never consents, so every request, cookie and storage entry is "before consent". Link checks match link text or the decoded URL path and query. "Shop signals" (`looksLikeShop`): a page classified as cart, checkout, product or shop, or a button „in den Warenkorb / add to cart / jetzt kaufen / buy now“, or a link to a cart or checkout page (e.g. „Warenkorb“, „Zur Kasse“, `/cart`), or a form posting to an add-to-cart or cart URL, or a shop platform (Shopify, Shopware) or the WooCommerce add-on. Prices alone are no shop signal (service sites show prices and „/Monat“ without a cart); a product or shop page counts only together with a price. Without shop signals the prices on content pages still give `hint`s: PRC-01 and PRC-02 (prices), KUE-01 (subscription wording at a price), BTN-01 (online booking or contract form), all marked „no shop evidence detected, please check“; the consumer-contract checks (WID, AGB, VSB, ODR, BF-02, product checks) stay shop-only. Legal pages (imprint, privacy, withdrawal, terms, accessibility) do not count for prices, and amounts after „Stammkapital“, „Grundkapital“, „Bußgeld…“ or „bis zu“ are not prices. Checks marked "shop only" run only with shop signals; the checks marked „shop; hint without shop evidence“ (PRC-01, PRC-02, KUE-01, BTN-01) also run without them but then give `hint`s only (decision 108a). The price hints without shop signals need prices on at least two content pages, or on one page that also uses offer wording (buchen, bestellen, Preis, Tarif, Paket, kostet, „ab … €“); one amount in a project text is no offer. Cent amounts without „€“, „EUR“ or „Euro“ are not prices, and text that is not rendered (e.g. `content-visibility: hidden` sections) is not a price.
+Scope of the scanner for all checks: "scanned pages" are the pages that loaded without error and were not skipped. The scan never consents, so every request, cookie and storage entry is "before consent". Link checks match link text or the decoded URL path and query. "Shop signals" (`looksLikeShop`): a page classified as cart, checkout, product or shop (product: also the Wix path `/product-page/` (118a) and a page with schema.org `Product` or `ProductGroup` data in JSON-LD or Microdata that is otherwise unclassified, a contact or an account page (117a, 121a, 122a); legal, cart, checkout, shop and blog pages keep their type), or a button „in den Warenkorb / add to cart / jetzt kaufen / buy now“, or a link to a cart or checkout page (e.g. „Warenkorb“, „Zur Kasse“, `/cart`), or a form posting to an add-to-cart or cart URL, or a shop platform (Shopify, Shopware) or the WooCommerce add-on. Prices alone are no shop signal (service sites show prices and „/Monat“ without a cart); a product or shop page counts only together with a price, and a page that is a product page only by its Product data needs a price on that same page (SEO plugins mark service pages as Product for review stars, 120a). Such a page also does not count as a covered product page for the deeper scan, so linked `/produkt/` pages are still added. Limits of the Product search: JSON-LD over 500,000 characters is ignored, and per script the search stops at depth 8 or after 5,000 objects and arrays. Without shop signals the prices on content pages still give `hint`s: PRC-01 and PRC-02 (prices), KUE-01 (subscription wording at a price), BTN-01 (online booking or contract form, or an embedded booking widget), all marked „no shop evidence detected, please check“; the consumer-contract checks (WID, AGB, VSB, ODR, BF-02, product checks) stay shop-only. Legal pages (imprint, privacy, withdrawal, terms, accessibility) do not count for prices, and amounts after „Stammkapital“, „Grundkapital“, „Bußgeld…“ or „bis zu“ are not prices. Checks marked "shop only" run only with shop signals; the checks marked „shop; hint without shop evidence“ (PRC-01, PRC-02, KUE-01, BTN-01) also run without them but then give `hint`s only (decision 108a). The price hints without shop signals need prices on at least two content pages, or on one page that also uses offer wording (buchen, bestellen, Preis, Tarif, Paket, kostet, „ab … €“); one amount in a project text is no offer. Cent amounts without „€“, „EUR“ or „Euro“ are not prices, and text that is not rendered (e.g. `content-visibility: hidden` sections) is not a price.
 
 ### IMP-01 – Impressum link on every page
 - **Obligation:** Provider information easily recognisable, directly reachable, permanently available.
@@ -54,7 +54,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** yes.
 - **Report:** Was fehlt: „Auf [n] von [m] geprüften Seiten fehlt ein Link zum Impressum.“ / „Auf keiner geprüften Seite wurde ein Link zum Impressum gefunden.“ Vorschrift: „§ 5 Abs. 1 DDG“.
 - **Fix steps:** Add a text link „Impressum“ to the footer of every page (incl. checkout and landing pages); keep it outside the consent dialog's overlay.
-- **Help:** draft `impressum.md`; mock-up `IMP-01 / DSE-01 / WID-01 / BF-02` (footer); sources SRC-16, SRC-05.
+- **Help:** draft `impressum.md`; before/after image `IMP-01 / DSE-01 / WID-01 / BF-02` (footer); sources SRC-16, SRC-05.
 - **Confidence:** detection high; legal basis verified, scope interpretation UNVERIFIED.
 
 ### IMP-02 – Impressum content: e-mail and postal address
@@ -67,7 +67,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** yes; the outdated reference alone: uncertain.
 - **Report:** Was fehlt: „Im Impressum fehlt eine E-Mail-Adresse.“ / „Im Impressum wurde keine vollständige Postanschrift erkannt.“ Vorschrift: „§ 5 Abs. 1 Nr. [1|2] DDG“.
 - **Fix steps:** Give the e-mail address as text; add street, postcode and town of the establishment; complete legal form, representative and register data.
-- **Help:** draft `impressum.md`; no mock-up; sources SRC-16.
+- **Help:** draft `impressum.md`; no before/after image; sources SRC-16.
 - **Confidence:** detection medium (any „@“ counts); legal basis verified.
 
 ### IMP-03 – Impressum: VAT ID
@@ -93,7 +93,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** yes (as part of the Impressum duty); the outdated reference alone: uncertain.
 - **Report:** Was fehlt: „Im Impressum fehlt bei der Rechtsform [GmbH] der Vertretungsberechtigte.“ / „Im Impressum fehlen Registergericht und Registernummer.“ / „Im Impressum wird ein Kammerberuf genannt, aber keine Kammer.“ / „Das Impressum verweist noch auf § 5 TMG; die Pflicht steht heute in § 5 DDG.“ Vorschrift: „§ 5 Abs. 1 Nr. [1|4|5] DDG“.
 - **Fix steps:** Add the representative (e.g. „Geschäftsführer: …“), the register court and number, or the chamber with professional title, state and rules; replace „§ 5 TMG“ with „§ 5 DDG“.
-- **Help:** draft `impressum.md`; no mock-up; sources SRC-16.
+- **Help:** draft `impressum.md`; no before/after image; sources SRC-16.
 - **Confidence:** detection medium (keyword match); legal basis verified.
 
 ### DSE-01 – Privacy policy link on every page
@@ -106,7 +106,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** uncertain (consumer associations may sue, BGH 2025; DSGVO rarely named in the evaluation).
 - **Report:** Was fehlt: „Auf [n] von [m] geprüften Seiten fehlt ein Link zur Datenschutzerklärung.“ Vorschrift: „Art. 13 DSGVO“.
 - **Fix steps:** Footer link „Datenschutz“ on every page; reachable while the consent dialog is open.
-- **Help:** draft `datenschutz-bausteine.md`; mock-up `IMP-01 / DSE-01 / WID-01 / BF-02`; sources SRC-04, SRC-05, SRC-81.
+- **Help:** draft `datenschutz-bausteine.md`; before/after image `IMP-01 / DSE-01 / WID-01 / BF-02`; sources SRC-04, SRC-05, SRC-81.
 - **Confidence:** detection high; legal basis verified.
 
 ### DSE-02 – Third-party services not named in the privacy policy
@@ -119,7 +119,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** uncertain.
 - **Report:** Was fehlt: „Die Datenschutzerklärung nennt [Dienste] nicht, obwohl sie beim Seitenaufruf geladen werden.“ Vorschrift: „Art. 13 Abs. 1 DSGVO“.
 - **Fix steps:** Add one paragraph per service (provider, purpose, legal basis, data, recipient, third country plus safeguard, storage period, withdrawal/objection). In the draft (Baustein 3), fill „Anbieter“ with the entity and country from `evidence.providers`; the street address stays a placeholder. If the country is outside the EEA, keep the third-country paragraph and leave the transfer basis as a question (MAN-02); never state a DPF certification. Without a provider entry, leave the placeholder.
-- **Help:** draft `datenschutz-bausteine.md`; no mock-up; sources SRC-04, SRC-05; provider data per service: `provider.source` in `data/third-parties.json`.
+- **Help:** draft `datenschutz-bausteine.md`; no before/after image; sources SRC-04, SRC-05; provider data per service: `provider.source` in `data/third-parties.json`.
 - **Confidence:** detection medium (keyword match); legal basis verified.
 
 ### DSE-03 – Privacy policy content: Art. 13 elements and consent tool
@@ -132,7 +132,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** uncertain.
 - **Report:** Was fehlt: „In der Datenschutzerklärung wurden keine Angaben zu [Speicherdauer, Beschwerderecht …] gefunden.“ / „Die Datenschutzerklärung nennt das Einwilligungs-Tool [Name] nicht.“ Vorschrift: „Art. 13 DSGVO“.
 - **Fix steps:** Add the missing sections; one paragraph for the consent tool (provider, purpose, legal basis, stored consent data, storage period).
-- **Help:** draft `datenschutz-bausteine.md`; no mock-up; sources SRC-04.
+- **Help:** draft `datenschutz-bausteine.md`; no before/after image; sources SRC-04.
 - **Confidence:** detection medium (keyword match, false alarms possible); legal basis verified.
 
 ### TDD-01 – Tracking and third-party content loaded before consent
@@ -145,7 +145,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** uncertain.
 - **Report:** Was fehlt: „[Dienst] wird geladen, bevor eine Einwilligung erteilt wurde.“ Vorschrift: „§ 25 Abs. 1 TDDDG“.
 - **Fix steps:** Configure the consent tool so tags fire only after opt-in; remove hard-coded snippets; load the tag manager only after consent; two-click placeholders for video, maps, social embeds.
-- **Help:** draft `datenschutz-bausteine.md`; mock-up `TDD-04` if the dialog also needs a fix; sources SRC-01, SRC-05, SRC-06, SRC-09.
+- **Help:** draft `datenschutz-bausteine.md`; before/after image `TDD-04` if the dialog also needs a fix; sources SRC-01, SRC-05, SRC-06, SRC-09.
 - **Confidence:** detection high for listed hosts; legal basis verified.
 
 ### TDD-02 – Fonts and CDN files from third-party servers
@@ -158,7 +158,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** yes for the Google Fonts sub-item only, with the caveat „Massenschreiben 2022 überwiegend rechtsmissbräuchlich“ (letters were mostly private-person GDPR claims, not UWG warnings; LG München I 4 O 13063/22 held the sender's claims abusive). Other fonts and CDNs: uncertain.
 - **Report:** Was fehlt: „[Google Fonts] wird von Servern des Anbieters geladen; dabei wird die IP-Adresse übertragen.“ Vorschrift: „Art. 6 Abs. 1 DSGVO“.
 - **Fix steps:** Download the font files (woff2), host them on the own domain, replace the CSS, remove `preconnect` to the provider; self-host libraries.
-- **Help:** draft `datenschutz-bausteine.md`; no mock-up; sources SRC-11, SRC-04, SRC-05, SRC-83, SRC-84.
+- **Help:** draft `datenschutz-bausteine.md`; no before/after image; sources SRC-11, SRC-04, SRC-05, SRC-83, SRC-84.
 - **Confidence:** detection high; legal basis verified for Google Fonts, analogy UNVERIFIED.
 
 ### TDD-03 – Cookies and storage written before consent
@@ -184,7 +184,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** uncertain (consumer associations: BGH I ZR 7/16, OLG Köln 6 U 80/23).
 - **Report:** Was fehlt: „Die Cookie-Abfrage bietet auf der ersten Ebene keine gleichwertige Möglichkeit zum Ablehnen.“ / „Es werden Dienste geladen, aber es erscheint keine Cookie-Abfrage.“ Vorschrift: „§ 25 Abs. 1 TDDDG; Art. 7 DSGVO“.
 - **Fix steps:** Add „Alle ablehnen“ next to „Alle akzeptieren“ with identical styling; keep „Einstellungen“ as a third control; all optional categories off by default; footer link „Cookie-Einstellungen“ for withdrawal (Art. 7 Abs. 3 DSGVO).
-- **Help:** draft `datenschutz-bausteine.md`; mock-up `TDD-04`; sources SRC-01, SRC-05, SRC-07, SRC-10, SRC-82.
+- **Help:** draft `datenschutz-bausteine.md`; before/after image `TDD-04`; sources SRC-01, SRC-05, SRC-07, SRC-10, SRC-82.
 - **Confidence:** label detection medium; equivalence only by visual check; legal basis verified.
 
 ### TDD-05 – Other third-party hosts contacted before consent
@@ -210,7 +210,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** uncertain.
 - **Report:** Was fehlt: „Auch nachdem ein Besucher in der Cookie-Abfrage auf [Ablehnen] geklickt hat, wird [Dienst] geladen.“ Vorschrift: „§ 25 Abs. 1 TDDDG“.
 - **Fix steps:** In the tag manager give every tag a consent trigger or consent check; remove hard-coded snippets from the theme; test with the browser's network tab: click reject, reload, no request to the service.
-- **Help:** draft `datenschutz-bausteine.md`; mock-up none; sources SRC-01, SRC-05, SRC-06.
+- **Help:** draft `datenschutz-bausteine.md`; before/after image none; sources SRC-01, SRC-05, SRC-06.
 - **Confidence:** detection high for listed hosts once the click registered; legal basis verified (reject = no consent).
 
 ### TDD-07 – Google Consent Mode pings after reject
@@ -223,7 +223,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** uncertain.
 - **Report:** Was fehlt: „Nach dem Klick auf [Ablehnen] sendet [Dienst] weiter Messdaten ohne Cookies an Google (Consent Mode, gcs=G100). Ob das ohne Einwilligung zulässig ist, ist nicht abschließend geklärt.“ Vorschrift: „§ 25 Abs. 1 TDDDG (Anwendbarkeit offen)“.
 - **Fix steps:** Switch Consent Mode to „basic“ (tags load only after consent) or document the decision for „advanced“ with the data protection officer; name the pings in the privacy policy.
-- **Help:** draft `datenschutz-bausteine.md`; no mock-up; no source until one is fetched and added to `references/sources.md`.
+- **Help:** draft `datenschutz-bausteine.md`; no before/after image; no source until one is fetched and added to `references/sources.md`.
 - **Confidence:** detection high; legal assessment UNVERIFIED.
 
 ### TDD-08 – Shopify script tags (no longer injected from 1 March 2027)
@@ -236,7 +236,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** no (only the consequence in the consent case, see TDD-01).
 - **Report:** Status „Bitte prüfen“. Was fehlt, before the cutoff: „Die Cookie-Abfrage [bzw. die Apps [Namen]] wird über ein Shopify-Script-Tag geladen. Shopify spielt Script Tags ab dem 1. März 2027 nicht mehr aus; danach fehlt sie ohne Vorwarnung.“ On or after the cutoff (`afterCutoff: true`): „… wird über ein Shopify-Script-Tag eingebunden, das Shopify seit dem 1. März 2027 nicht mehr ausspielt.“ Vorschrift: consent case „§ 25 Abs. 1 TDDDG (Folge, wenn die Cookie-Abfrage fehlt)“; otherwise „keine (technische Umstellung von Shopify)“.
 - **Fix steps:** For each app ask the provider or check its update notes whether it now ships as an app embed (theme app extension); update or replace apps that do not. Consent case first: switch to a consent app that runs as an app embed or to Shopify's own cookie banner (platform click paths, Shopify section d), then check that the dialog still appears and tracking waits for consent. Custom apps of the shop itself have no extension replacement; their script moves into the theme (SRC-95).
-- **Help:** no draft; no mock-up; sources SRC-95.
+- **Help:** no draft; no before/after image; sources SRC-95.
 - **Confidence:** detection high for the list itself (observed pattern); consent classification medium (words and listed tools); dates verified.
 
 ### SEC-01 – HTTPS and redirect
@@ -249,7 +249,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** no.
 - **Report:** Was fehlt: „Die Website ist ohne Verschlüsselung erreichbar bzw. leitet nicht auf https:// um.“ Vorschrift: „§ 19 Abs. 4 TDDDG; Art. 32 DSGVO“.
 - **Fix steps:** Install a certificate, 301 redirect from http to https, add HSTS (best practice).
-- **Help:** no draft, no mock-up; sources SRC-02, SRC-04.
+- **Help:** no draft, no before/after image; sources SRC-02, SRC-04.
 - **Confidence:** detection high; legal basis verified, TLS version thresholds UNVERIFIED.
 
 ### SEC-02 – Mixed content
@@ -284,7 +284,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** yes.
 - **Report:** Was fehlt: „Es wurde keine Widerrufsbelehrung gefunden, obwohl online an Verbraucher verkauft wird.“ Vorschrift: „§ 312g, § 355 BGB; Art. 246a § 1 Abs. 2 EGBGB“.
 - **Fix steps:** Publish the Muster-Widerrufsbelehrung (Anlage 1) with the right variant blocks and trader data, append the Muster-Widerrufsformular (Anlage 2), add the online-function sentence, link it in footer and checkout.
-- **Help:** draft `widerruf.md`; mock-up `IMP-01 / DSE-01 / WID-01 / BF-02`; sources SRC-19, SRC-21, SRC-22, SRC-23, SRC-24, SRC-26, SRC-27, SRC-90.
+- **Help:** draft `widerruf.md`; before/after image `IMP-01 / DSE-01 / WID-01 / BF-02`; sources SRC-19, SRC-21, SRC-22, SRC-23, SRC-24, SRC-26, SRC-27, SRC-90.
 - **Confidence:** detection medium (link-based); legal basis verified.
 
 ### WID-02 – Online withdrawal function („Vertrag widerrufen“) – shop only
@@ -297,7 +297,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** uncertain (new duty, no data).
 - **Report:** Was fehlt: „Es wurde keine Online-Widerrufsfunktion „Vertrag widerrufen“ gefunden.“ Vorschrift: „§ 356a BGB“.
 - **Fix steps:** Permanent link „Vertrag widerrufen“ (footer/account) → page with name, order number, e-mail → button „Widerruf bestätigen“ → immediate acknowledgment with content, date, time; add the sentence to the Widerrufsbelehrung.
-- **Help:** draft `widerrufsfunktion.md`; mock-up `WID-02`; sources SRC-25, SRC-28, SRC-29, SRC-19, SRC-26.
+- **Help:** draft `widerrufsfunktion.md`; before/after image `WID-02`; sources SRC-25, SRC-28, SRC-29, SRC-19, SRC-26.
 - **Confidence:** detection low–medium (text match); legal basis verified.
 
 ### AGB-01 – Terms (AGB) linked – shop only
@@ -310,20 +310,20 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** yes.
 - **Report:** Was fehlt: „Es wurden keine abrufbaren AGB gefunden.“ Vorschrift: „§ 312i Abs. 1 S. 1 Nr. 4 BGB“.
 - **Fix steps:** Own AGB page with stable URL linked in footer and on the final order page; offer a PDF; the skill does not draft AGB.
-- **Help:** no draft; mock-up `IMP-01 / DSE-01 / WID-01 / BF-02`; sources SRC-30.
+- **Help:** no draft; before/after image `IMP-01 / DSE-01 / WID-01 / BF-02`; sources SRC-30.
 - **Confidence:** detection medium; Art. 246c EGBGB content UNVERIFIED.
 
 ### BTN-01 – Order button („zahlungspflichtig bestellen“) – shop; hint without shop evidence
 - **Obligation:** The button must be easily legible and labelled with nothing but „zahlungspflichtig bestellen“ or an equally unambiguous wording; otherwise no contract comes into existence.
 - **Legal basis:** § 312j Abs. 3, 4 BGB.
 - **Applies to:** B2C contracts obliging payment (A-1, A-3); not individual communication, not financial services.
-- **Scanner observation:** No page classified as checkout → `hint` „not reachable, check manually“. Otherwise visible checkout buttons matching Words[order-button]: „bestell“, „kaufen“, „buy“, „order“, „zahlen“, „abschließen“, „absenden“, „submit“ whose label does not match the accepted set (whole label exactly Words[order-button-accepted]: „zahlungspflichtig bestellen“, „kostenpflichtig bestellen“, „zahlungspflichtigen Vertrag abschließen“, „kaufen“, „jetzt kaufen“) → `gap` with labels; all accepted → no finding. Without shop signals (decision 108a): `hint` „online booking or contract form found“ for a form whose text matches Words[booking-form]: „Mitgliedschaft online abschließen“, „Vertrag abschließen“, „jetzt kostenpflichtig“, „zahlungspflichtig buchen“, or names „Termin/Kurs/Platz/Ticket buchen“ or „Buchung“ together with payment wording (Zahlung, IBAN, SEPA, Kreditkarte, PayPal, kostenpflichtig) in the same form; „Termin buchen“ without payment is a contact request and gives no hint.
+- **Scanner observation:** No page classified as checkout → `hint` „not reachable, check manually“. Otherwise visible checkout buttons matching Words[order-button]: „bestell“, „kaufen“, „buy“, „order“, „zahlen“, „abschließen“, „absenden“, „submit“ whose label does not match the accepted set (whole label exactly Words[order-button-accepted]: „zahlungspflichtig bestellen“, „kostenpflichtig bestellen“, „zahlungspflichtigen Vertrag abschließen“, „kaufen“, „jetzt kaufen“) → `gap` with labels; all accepted → no finding. Without shop signals (decision 108a): `hint` „online booking or contract form found“ for a form whose text matches Words[booking-form]: „Mitgliedschaft online abschließen“, „Vertrag abschließen“, „jetzt kostenpflichtig“, „zahlungspflichtig buchen“, or names „Termin/Kurs/Platz/Ticket buchen“ or „Buchung“ together with payment wording (Zahlung, IBAN, SEPA, Kreditkarte, PayPal, kostenpflichtig) in the same form; „Termin buchen“ without payment is a contact request and gives no hint. Embedded booking widgets (decisions 115a, 116a): a visible iframe of a known booking service (`data/third-parties.json`, category booking, e.g. Calendly, Doctolib, eTermin) on a content page gives a BTN-01 `hint` „Booking runs in the embedded widget of …“ with `widgets` (page, service, iframe URL), only when the site's prices count for the price hints or the widget page, without its consent banner and footer, shows payment wording (words beginning with „Zahlung“, „Bezahl“, „Anzahlung“, „Vorauszahlung“, „Barzahlung“ (98a), „Kreditkarte“, „Rechnung“ or „kostenpflichtig“, e.g. „Zahlungsarten“, „Rechnungskauf“; „IBAN“, „SEPA“ and „PayPal“ as whole words) Words[booking-widget-payment]: „Zahlung“, „Bezahlung“, „bezahlen“, „Anzahlung“, „Vorauszahlung“, „Barzahlung“, „Kreditkarte“, „IBAN“, „SEPA“, „PayPal“, „kostenpflichtig“, „Rechnung“ („nicht kostenpflichtig“ or „nicht-kostenpflichtig“, „Abrechnung“ and „Berechnung“ do not count; the page text is read without footers, also boxes whose id or class names a footer, and without the consent banner); a free first call booked via a widget needs no order button. A form and a widget give one finding naming both. The scanner does not read inside the widget, so its final button is checked by hand; with shop signals the widget adds no extra finding. Known limits: a widget that a consent tool holds back until consent (the scan never consents), a widget nested in another iframe (e.g. a Wix „Embed HTML“ box) or inside a shadow DOM, and a pop-up widget that opens only after a click are not seen.
 - **How Claude verifies:** Confirm the button is the final one; „Weiter zur Bestellübersicht“ or „Bestellung prüfen“ on an intermediate step are false positives. Labels with extra text such as „Jetzt kaufen und weiter zur Zahlung“ are reported as gap (such a label was enjoined: LG Hildesheim 11 O 5/25, date UNVERIFIED); check the exact label. Equivalence of alternatives beyond the statutory wording is case law (UNVERIFIED).
 - **Default priority:** 1 for a confirmed gap; 3 as `kind: check` for the unreachable hint (manual check, see MAN-08).
 - **Common reason for a warning letter:** yes.
 - **Report:** Was fehlt: „Der Bestellbutton ist mit „[Text]“ beschriftet statt eindeutig mit „zahlungspflichtig bestellen“.“ Vorschrift: „§ 312j Abs. 3 BGB“.
 - **Fix steps:** Label exactly „zahlungspflichtig bestellen“, no further text in the button; legible size and contrast.
-- **Help:** draft `bestellseite.md`; mock-up `BTN-01`; sources SRC-31, SRC-90.
+- **Help:** draft `bestellseite.md`; before/after image `BTN-01`; sources SRC-31, SRC-90.
 - **Confidence:** detection medium; legal basis verified.
 
 ### KUE-01 – Cancellation button („Verträge hier kündigen“) – shop; hint without shop evidence
@@ -336,7 +336,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** yes.
 - **Report:** Was fehlt: „Für online abschließbare Abonnements fehlt der Button „Verträge hier kündigen“.“ Vorschrift: „§ 312k BGB“.
 - **Fix steps:** Footer button „Verträge hier kündigen“ → public form without login → button „jetzt kündigen“ → on-screen and e-mail confirmation; no retention offers on the confirmation page.
-- **Help:** draft `kuendigungsbutton.md`; mock-up `KUE-01`; sources SRC-32, SRC-89.
+- **Help:** draft `kuendigungsbutton.md`; before/after image `KUE-01`; sources SRC-32, SRC-89.
 - **Confidence:** detection low–medium; legal basis verified.
 
 ### PRC-01 – Prices without VAT note – shop; hint without shop evidence
@@ -349,7 +349,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** yes.
 - **Report:** Was fehlt: „Preise auf [Seiten] stehen ohne Hinweis „inkl. MwSt.“.“ Vorschrift: „§ 6 Abs. 1 PAngV“.
 - **Fix steps:** Under every price „inkl. MwSt., zzgl. Versandkosten“ with a link to the cost table; highlight the total price.
-- **Help:** draft `preisangaben.md`; mock-up `PRC-01 / PRC-02`; sources SRC-34, SRC-36.
+- **Help:** draft `preisangaben.md`; before/after image `PRC-01 / PRC-02`; sources SRC-34, SRC-36.
 - **Confidence:** detection medium (page-level text); legal basis verified.
 
 ### PRC-02 – Prices without shipping-cost note – shop; hint without shop evidence
@@ -362,7 +362,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** yes.
 - **Report:** Was fehlt: „Bei Preisen auf [Seiten] fehlt ein Hinweis auf Versandkosten.“ Vorschrift: „§ 6 Abs. 2 PAngV“.
 - **Fix steps:** „zzgl. Versandkosten“ linked to a page with the amounts, or „versandkostenfrei“.
-- **Help:** draft `preisangaben.md`; mock-up `PRC-01 / PRC-02`; sources SRC-36.
+- **Help:** draft `preisangaben.md`; before/after image `PRC-01 / PRC-02`; sources SRC-36.
 - **Confidence:** detection medium.
 
 ### ODR-01 – Outdated link to the EU ODR platform – shop only
@@ -401,7 +401,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** uncertain (reports of warnings, no official data).
 - **Report:** Was fehlt: „Auf Produktseiten fehlen Herstellerangaben mit Anschrift.“ Vorschrift: „Art. 19 GPSR“.
 - **Fix steps:** Add a block „Herstellerangaben / Produktsicherheit“ to every product page (manufacturer, EU responsible person, identifiers, warnings).
-- **Help:** no draft; no mock-up; sources SRC-42, SRC-94. Details: MAN-18.
+- **Help:** no draft; no before/after image; sources SRC-42, SRC-94. Details: MAN-18.
 - **Confidence:** detection low; legal basis verified (end of lit. d UNVERIFIED).
 
 ### UWG-01 – Newsletter sign-up
@@ -427,7 +427,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** yes.
 - **Report:** Was fehlt: „Die Aussage „[Claim]“ wird auf der Seite nicht konkret belegt.“ Vorschrift: „§ 5 UWG; Anhang Nr. [4a] UWG“.
 - **Fix steps:** Replace generic claims by specific, substantiated statements (what, how much, scope, period, source); remove offsetting-based neutrality claims and self-made labels.
-- **Help:** draft `umweltaussagen.md`; no mock-up; sources SRC-43, SRC-44, SRC-45, SRC-48, SRC-49, SRC-88.
+- **Help:** draft `umweltaussagen.md`; no before/after image; sources SRC-43, SRC-44, SRC-45, SRC-48, SRC-49, SRC-88.
 - **Confidence:** detection low (keywords); legal basis verified.
 
 ### BF-01 – Accessibility (axe-core)
@@ -440,7 +440,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** uncertain (status of BFSG as market conduct rule open; authority route § 32 BFSG).
 - **Report:** Was fehlt: „[Regel, z. B. Formularfelder ohne Beschriftung] auf [n] Seiten ([k] Elemente).“ Vorschrift: „§ 3 BFSG; § 12 BFSGV“.
 - **Fix steps:** Fix blockers in the purchase path first (labels, error messages, keyboard access, visible focus, contrast, button names); then a manual audit against WCAG 2.1 AA.
-- **Help:** draft `barrierefreiheit.md`; no mock-up; sources SRC-50, SRC-51, SRC-52, SRC-53, SRC-55, SRC-56, SRC-58, SRC-60, SRC-92.
+- **Help:** draft `barrierefreiheit.md`; no before/after image; sources SRC-50, SRC-51, SRC-52, SRC-53, SRC-55, SRC-56, SRC-58, SRC-60, SRC-92.
 - **Confidence:** detection high for axe rules, coverage partial; scope verified, information-only sites UNVERIFIED.
 
 ### BF-02 – Accessibility information (Anlage 3 BFSG) – shop only
@@ -453,7 +453,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** uncertain.
 - **Report:** Was fehlt: „Es wurden keine Informationen zur Barrierefreiheit nach Anlage 3 BFSG gefunden.“ Vorschrift: „§ 14 Abs. 1 Nr. 2 BFSG, Anlage 3“.
 - **Fix steps:** Page „Barrierefreiheit“ with the four parts (a–d), linked in the footer and referenced in the AGB; verify the MLBF contact on the official page before publishing.
-- **Help:** draft `barrierefreiheit.md`; mock-up `IMP-01 / DSE-01 / WID-01 / BF-02`; sources SRC-50, SRC-54, SRC-57.
+- **Help:** draft `barrierefreiheit.md`; before/after image `IMP-01 / DSE-01 / WID-01 / BF-02`; sources SRC-50, SRC-54, SRC-57.
 - **Confidence:** detection medium; legal basis verified.
 
 ### AI-01 – Notice that users talk to an AI
@@ -466,7 +466,7 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** no.
 - **Report:** Was fehlt: „Chat gefunden; ein Hinweis, dass Nutzer mit einer KI kommunizieren, wurde nicht erkannt.“ Vorschrift: „Art. 50 Abs. 1 KI-VO“.
 - **Fix steps:** Notice in the widget header and first message, e.g. „Sie chatten mit einem KI-System, nicht mit einem Menschen.“; readable and screen-reader accessible.
-- **Help:** draft `ki-hinweis.md`; mock-up `AI-01`; sources SRC-66, SRC-67, SRC-68 (cross-check only).
+- **Help:** draft `ki-hinweis.md`; before/after image `AI-01`; sources SRC-66, SRC-67, SRC-68 (cross-check only).
 - **Confidence:** detection low–medium; legal basis verified, role split UNVERIFIED.
 
 ### DSA-01 – Notice-and-action mechanism for user content
@@ -479,8 +479,21 @@ Scope of the scanner for all checks: "scanned pages" are the pages that loaded w
 - **Common reason for a warning letter:** no.
 - **Report:** Was fehlt: „Nutzer können Inhalte veröffentlichen, aber es wurde kein Meldeweg für rechtswidrige Inhalte gefunden.“ Vorschrift: „Art. 16 DSA“.
 - **Fix steps:** „Inhalt melden“ link at every user item → form with the Art. 16 elements → receipt confirmation; also check MAN-13…MAN-15.
-- **Help:** draft `dsa-meldeweg.md`; mock-up `DSA-01`; sources SRC-63, SRC-64, SRC-65 (fine amounts UNVERIFIED-detail).
+- **Help:** draft `dsa-meldeweg.md`; before/after image `DSA-01`; sources SRC-63, SRC-64, SRC-65 (fine amounts UNVERIFIED-detail).
 - **Confidence:** detection low; legal basis verified, hosting status of small comment sections UNVERIFIED.
+
+### URH-01 – Reservation against AI training / text and data mining stated in words only
+- **Obligation:** None for the site owner. It concerns protecting the owner's own rights: text and data mining uses are allowed unless the rights holder reserved them; for works accessible online a reservation is effective only „in maschinenlesbarer Form“.
+- **Legal basis:** § 44b Abs. 3 UrhG (SRC-97). OLG Hamburg, 5 U 104/24 (secondary, SRC-98): a reservation in natural language alone in the source code and terms was not effective; revision to the BGH was allowed, outcome UNVERIFIED. Whether robots.txt rules for AI crawlers, `tdmrep.json` or meta tags suffice: no court decision and no official statement found (UNVERIFIED).
+- **Applies to:** Sites whose imprint, terms or privacy policy state a reservation of the content against AI training or text and data mining.
+- **Scanner observation:** `hint` if the imprint, terms or privacy page text names the topic (text and data mining, § 44b, AI training; together with a reservation verb in the same sentence; patterns `RESERVATION_TOPIC` and `RESERVATION_VERB` in `scripts/lib/checks/reservation.mjs`; „vorbehalten“ alone and „widersprechen“ do not count outside that sentence) and none of these is found: robots.txt rules that disallow the whole site (`Disallow: /`) for an AI training crawler (tokens in `data/ai-crawlers.json`: category training and tokens that only control use; a rule for one folder does not count) or for all crawlers (`User-agent: *` with `Disallow: /`, decision F-0197a; listed as `*`; it does not count when an AI training crawler has a group of its own without such a rule, because that crawler is allowed explicitly, decision F-0125a), `/.well-known/tdmrep.json` with an entry whose `tdm-reservation` is 1, a meta tag `tdm-reservation` with the value 1 on a scanned page. `scan.json` → `reservation` holds the robots.txt and tdmrep.json result.
+- **How Claude verifies:** Read the sentence on the page: is it a reservation of use for AI training or text and data mining, or only a mention? If `robotsFetched` is false, say that robots.txt could not be read. The hint is dropped when the sentence is no reservation.
+- **Default priority:** 3 (hint, `kind: check`).
+- **Common reason for a warning letter:** no.
+- **Report:** Was fehlt: „In den Rechtstexten ist ein Vorbehalt gegen KI-Training bzw. Text- und Data-Mining formuliert; eine maschinenlesbare Form (robots.txt-Regeln für KI-Crawler, tdmrep.json, Meta-Tag tdm-reservation) wurde nicht gefunden.“ Vorschrift: „§ 44b Abs. 3 UrhG“. Erklärung: OLG Hamburg (5 U 104/24, Pressebericht) hielt einen Vorbehalt allein in Textform nicht für wirksam; der BGH kann noch entscheiden (Revision zugelassen). Offen ist, welches maschinenlesbare Format ausreicht. Keine Pflicht des Betreibers, es geht um den Schutz der eigenen Rechte.
+- **Fix steps:** Decide whether the reservation is wanted; if yes, add a machine-readable form, e.g. robots.txt rules for the AI training crawlers (`User-agent: GPTBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended` with `Disallow: /`), and optionally `/.well-known/tdmrep.json` or the meta tag `tdm-reservation`; a disallow is a request, not protection. Which format suffices is open.
+- **Help:** no draft; no before/after image; sources SRC-97, SRC-98.
+- **Confidence:** detection low–medium (keyword match); legal basis verified for § 44b, court decision secondary, format question open.
 
 ## Manual checks
 

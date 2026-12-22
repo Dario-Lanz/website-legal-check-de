@@ -205,13 +205,59 @@ export function collectPageFacts() {
   const htmlClasses = clean(`${document.documentElement.className} ${document.body?.className ?? ''}`, 600);
   const htmlDataAttributes = [...document.documentElement.attributes].map((a) => a.name).filter((n) => n.startsWith('data-'));
 
+  // schema.org Product or ProductGroup data (JSON-LD or Microdata) marks a product page (decisions 117a, 122a). The search is bounded,
+  // so a page with a huge product list cannot stall the collector.
+  const PRODUCT_TYPE = /^(?:(?:https?:\/\/)?(?:www\.)?schema\.org\/|schema:)?Product(?:Group)?$/i;
+  const SCHEMA = { maxDepth: 8, maxNodes: 5000, maxChars: 500000 };
+  // Breadth first, in document order; only objects and arrays count against maxNodes, plain values are never queued.
+  function hasProductType(root) {
+    const isNode = (value) => value !== null && typeof value === 'object';
+    const queue = isNode(root) ? [[root, 0]] : [];
+    for (let next = 0; next < queue.length && next < SCHEMA.maxNodes; next += 1) {
+      const [node, depth] = queue[next];
+      const types = Array.isArray(node) ? [] : [].concat(node['@type'] ?? []);
+      if (types.some((t) => typeof t === 'string' && PRODUCT_TYPE.test(t.trim()))) return true;
+      if (depth >= SCHEMA.maxDepth) continue;
+      for (const value of Object.values(node)) if (isNode(value)) queue.push([value, depth + 1]);
+    }
+    return false;
+  }
+  function parsedJsonLd(script) {
+    try {
+      return JSON.parse(script.textContent.slice(0, SCHEMA.maxChars));
+    } catch {
+      return null; // broken or cut JSON-LD says nothing
+    }
+  }
+  const productSchema = [...document.querySelectorAll('script[type^="application/ld+json" i]')].some((script) => hasProductType(parsedJsonLd(script)))
+    || [...document.querySelectorAll('[itemscope][itemtype]')].some((el) => el.getAttribute('itemtype').split(/\s+/).some((t) => PRODUCT_TYPE.test(t)));
+
   // Shopify script tags are listed in an inline asyncLoad function (checks/script-tags.mjs).
   const asyncLoadScript = [...document.scripts].find((s) => !s.src && s.text.includes('function asyncLoad'))
     ?.text.slice(0, LIMITS.asyncLoad) ?? null;
 
+  // Visible text outside footers and the consent banner, for payment wording next to an embedded booking widget
+  // (decision 116a). Read only on pages with an iframe.
+  function textOutsideFooterAndBanner() {
+    // Footers as regionOf sees them: <footer>, contentinfo, and theme boxes named "footer". <body> and <html> never count as a footer box,
+    // although themes give them classes such as "has-footer".
+    const SKIP = 'script, style, noscript, template, footer, [role="contentinfo"], :not(html, body)[id*="footer" i], :not(html, body)[class*="footer" i], [data-wlc-banner]';
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const parts = [];
+    for (let n = walker.nextNode(), length = 0; n && length < LIMITS.text; n = walker.nextNode()) {
+      const el = n.parentElement;
+      if (!el || !n.textContent.trim() || el.closest(SKIP) || !isVisible(el)) continue;
+      parts.push(n.textContent);
+      length += n.textContent.length;
+    }
+    return clean(parts.join(' '), LIMITS.text);
+  }
+  const textOutsideFooter = iframes.length > 0 && document.body ? textOutsideFooterAndBanner() : null;
+
   return {
     title: clean(document.title, 200),
     generator: meta('generator'),
+    tdmReservation: meta('tdm-reservation'),
     htmlClasses, htmlDataAttributes,
     lang: document.documentElement.getAttribute('lang'),
     viewport: meta('viewport'),
@@ -219,6 +265,6 @@ export function collectPageFacts() {
     footerText: clean(footers.map((f) => f.innerText).join(' '), LIMITS.footer),
     bodyText: clean(document.body?.innerText,
       LEGAL_PAGE.test(`${window.location.pathname} ${document.title}`) ? LIMITS.legalText : LIMITS.text),
-    links, buttons, forms, iframes, banner, prices, asyncLoadScript,
+    links, buttons, forms, iframes, banner, prices, asyncLoadScript, productSchema, textOutsideFooter,
   };
 }

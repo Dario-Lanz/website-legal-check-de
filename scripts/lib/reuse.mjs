@@ -2,7 +2,7 @@
 // same site (at most 30 days old) and compare pages by a fingerprint, so unchanged pages
 // keep their data and screenshots and only changed pages are scanned again.
 
-import { readdir, readFile } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { baseDomain } from './url.mjs';
 
@@ -57,8 +57,25 @@ export function pageFingerprint(facts, requests) {
     banner: facts.banner ? facts.banner.buttons : null,
     forms: facts.forms.map((f) => `${f.action} ${f.text}`),
     prices: facts.prices.map((p) => p.text),
+    // Only a found mark counts: scans before v1.20.0 have no field, and their pages must not all count as changed.
+    productSchema: facts.productSchema === true,
+    // Same rule for the meta tag tdm-reservation (v1.20.0): only a found tag counts.
+    tdmReservation: facts.tdmReservation ?? null,
     thirdParty,
   });
+}
+
+/**
+ * Do the evidence photos of a page of the earlier scan still exist (W-001: the user may have had them deleted after the PDFs were built)?
+ * A page without any photo counts as complete.
+ * @param {string} oldDataDir data folder of the earlier scan
+ * @param {{screenshots?: Record<string, string>}} oldPage
+ */
+export async function evidenceExists(oldDataDir, oldPage) {
+  for (const shot of Object.values(oldPage.screenshots ?? {}).filter((s) => typeof s === 'string')) {
+    if (!await access(path.resolve(oldDataDir, shot)).then(() => true, () => false)) return false;
+  }
+  return true;
 }
 
 /**

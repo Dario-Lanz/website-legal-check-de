@@ -84,3 +84,33 @@ test('fingerprint ignores changing server numbers of the same service', () => {
   const c = pageFingerprint(facts, [{ url: 'https://www.google-analytics.com/g', thirdParty: true }]);
   assert.notEqual(a, c);
 });
+
+// v1.20.0 (117a, 118a): the scanner types a page by its Product data, and a reused page is typed again,
+// so a page an earlier version left as "other" (e.g. Wix /product-page/) gets its current type.
+test('Product data types a scanned page, and reused pages are classified again', async () => {
+  const site = await mkdtemp(path.join(tmpdir(), 'wlc-site-'));
+  const parent = await mkdtemp(path.join(tmpdir(), 'wlc-runs-'));
+  await cp(FIXTURE, site, { recursive: true });
+  const product = '{"@context":"https://schema.org","@type":"Product","name":"Vase"}';
+  await writeFile(path.join(site, 'vase.html'), `<!doctype html><html lang="de"><head><title>Vase</title><script type="application/ld+json">${product}</script></head><body><main><h1>Vase</h1><p>29,00 €</p></main></body></html>`);
+  await writeFile(path.join(site, 'index.html'), (await readFile(path.join(site, 'index.html'), 'utf8')).replace('<a href="/leistungen.html">Leistungen</a>', '<a href="/leistungen.html">Leistungen</a> <a href="/vase.html">Vase</a>'));
+  const server = await serveFixture(site);
+  const fast = { delayMs: 0, settleMs: 300, launchArgs: server.launchArgs };
+  try {
+    const first = path.join(parent, 'run1', 'daten');
+    const old = await scanSite({ startUrl: server.base, outDir: first, ...fast });
+    const vase = old.pages.find((p) => p.url.endsWith('/vase.html'));
+    assert.equal(vase?.pageType, 'product', 'typed by its Product data');
+    const stored = JSON.parse(await readFile(path.join(first, 'scan.json'), 'utf8'));
+    for (const p of stored.pages) if (p.url.endsWith('/vase.html') || p.url.endsWith('/impressum.html')) p.pageType = 'other';
+    await writeFile(path.join(first, 'scan.json'), JSON.stringify(stored));
+    const scan = await scanSite({ startUrl: server.base, outDir: path.join(parent, 'run2', 'daten'), reuseFrom: path.join(parent, 'run1'), ...fast });
+    assert.ok(scan.reuse.unchangedPages.includes(vase.url), 'the page itself did not change');
+    assert.equal(scan.pages.find((p) => p.url === vase.url).pageType, 'product');
+    assert.equal(scan.pages.find((p) => p.url.endsWith('/impressum.html')).pageType, 'imprint');
+  } finally {
+    await server.close();
+    await rm(site, { recursive: true, force: true });
+    await rm(parent, { recursive: true, force: true });
+  }
+});
