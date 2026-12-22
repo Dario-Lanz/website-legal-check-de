@@ -29,7 +29,7 @@ function isAlternative(path, before) {
 
 /**
  * Origin (for paths) and start page (for the appended note) of the checked site.
- * `site` is the value of report.json: a host ("www.noavia.de"), a host with path ("wh.group/de") or a full URL.
+ * `site` is the value of report.json: a host ("www.example.de"), a host with path ("example.org/de") or a full URL.
  * @param {string} site
  * @returns {{origin: string, start: string}|null} null when the value is no http(s) site
  */

@@ -135,7 +135,7 @@ export function languagePrefix(href) {
 
 /**
  * True when the page is in another language than the start page: with a language prefix on the start URL (/de/) every
- * page with another or no prefix counts as foreign (keeeper.com: "/data-protection/" is the English page);
+ * page with another or no prefix counts as foreign (e.g. "/data-protection/" is the English page);
  * without a prefix on the start URL only pages with a language prefix are foreign.
  * @param {string} href page URL
  * @param {string} startPrefix languagePrefix of the start page

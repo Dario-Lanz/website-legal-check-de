@@ -17,41 +17,41 @@ import { expandWhere, siteBase, whereHtml } from '../scripts/lib/report/where-li
 
 const de = texts('de');
 const en = texts('en');
-const START = 'https://www.noavia.de/';
+const START = 'https://www.example.de/';
 
 test('site values: host only, host with path, full URL', () => {
-  assert.deepEqual(siteBase('www.noavia.de'), { origin: 'https://www.noavia.de', start: 'https://www.noavia.de/' });
-  assert.deepEqual(siteBase('www.keeeper.com/de/'), { origin: 'https://www.keeeper.com', start: 'https://www.keeeper.com/de/' });
-  assert.deepEqual(siteBase('wh.group/de'), { origin: 'https://wh.group', start: 'https://wh.group/de' });
+  assert.deepEqual(siteBase('www.example.de'), { origin: 'https://www.example.de', start: 'https://www.example.de/' });
+  assert.deepEqual(siteBase('www.example.com/de/'), { origin: 'https://www.example.com', start: 'https://www.example.com/de/' });
+  assert.deepEqual(siteBase('example.org/de'), { origin: 'https://example.org', start: 'https://example.org/de' });
   assert.deepEqual(siteBase('https://x.de/'), { origin: 'https://x.de', start: 'https://x.de/' });
   assert.equal(siteBase('not a site'), null);
 });
 
 test('site-relative paths become full URLs (examples from real reports)', () => {
-  const k = 'www.keeeper.com/de/';
-  assert.equal(expandWhere('/de/shop/, /de/sale/', k, de), 'https://www.keeeper.com/de/shop/, https://www.keeeper.com/de/sale/');
-  assert.equal(expandWhere('Startseite /', 'www.noavia.de', de), 'Startseite https://www.noavia.de/');
-  assert.equal(expandWhere('/rechtliches/datenschutz-cookies', 'www.noavia.de', de), 'https://www.noavia.de/rechtliches/datenschutz-cookies');
+  const k = 'www.example.com/de/';
+  assert.equal(expandWhere('/de/shop/, /de/sale/', k, de), 'https://www.example.com/de/shop/, https://www.example.com/de/sale/');
+  assert.equal(expandWhere('Startseite /', 'www.example.de', de), 'Startseite https://www.example.de/');
+  assert.equal(expandWhere('/rechtliches/datenschutz-cookies', 'www.example.de', de), 'https://www.example.de/rechtliches/datenschutz-cookies');
   assert.equal(
     expandWhere('/de/sale/, /de/kids/ (vor Einwilligung); /de/, /de/shop/ nach dem Ablehnen', k, de),
-    'https://www.keeeper.com/de/sale/, https://www.keeeper.com/de/kids/ (vor Einwilligung); https://www.keeeper.com/de/, https://www.keeeper.com/de/shop/ nach dem Ablehnen',
+    'https://www.example.com/de/sale/, https://www.example.com/de/kids/ (vor Einwilligung); https://www.example.com/de/, https://www.example.com/de/shop/ nach dem Ablehnen',
   );
-  assert.equal(expandWhere('Seite (dazu /cn/)', 'wh.group/de', de), 'Seite (dazu https://wh.group/cn/)');
+  assert.equal(expandWhere('Seite (dazu /cn/)', 'example.org/de', de), 'Seite (dazu https://example.org/cn/)');
   assert.equal(expandWhere('Kontakt: /kontakt/.', 'x.de', de), 'Kontakt: https://x.de/kontakt/.', 'trailing full stop stays outside');
 });
 
 test('full URLs stay unchanged, slashes inside words and bare slashes between words are no paths', () => {
-  const text = 'Alle Seiten (Fußzeile); Anfrageformular auf https://www.stroemcraft.com/#contact';
-  assert.equal(expandWhere(text, 'stroemcraft.com', de), text);
-  assert.equal(expandWhere('https://www.stroemcraft.com/ und https://www.stroemcraft.com/impressum', 'stroemcraft.com', de), 'https://www.stroemcraft.com/ und https://www.stroemcraft.com/impressum');
+  const text = 'Alle Seiten (Fußzeile); Anfrageformular auf https://www.example.net/#contact';
+  assert.equal(expandWhere(text, 'example.net', de), text);
+  assert.equal(expandWhere('https://www.example.net/ und https://www.example.net/impressum', 'example.net', de), 'https://www.example.net/ und https://www.example.net/impressum');
   assert.equal(expandWhere('Cookie und/oder Banner, siehe …/flexodruckmaschinen/', 'x.de', de), 'Cookie und/oder Banner, siehe …/flexodruckmaschinen/ (geprüft u. a. https://x.de/)');
   assert.equal(expandWhere('A / B /kontakt', 'x.de', de), 'A / B https://x.de/kontakt');
 });
 
 test('no path and no URL: the start page is appended in the document language', () => {
-  assert.equal(expandWhere('Alle Seiten', 'www.noavia.de', de), `Alle Seiten (geprüft u. a. ${START})`);
-  assert.equal(expandWhere('39 von 43 Seiten', 'www.noavia.de', en), `39 von 43 Seiten (checked e.g. ${START})`);
-  assert.equal(expandWhere('Startseite (Framer-Schrift)', 'wh.group/de', en), 'Startseite (Framer-Schrift) (checked e.g. https://wh.group/de)');
+  assert.equal(expandWhere('Alle Seiten', 'www.example.de', de), `Alle Seiten (geprüft u. a. ${START})`);
+  assert.equal(expandWhere('39 von 43 Seiten', 'www.example.de', en), `39 von 43 Seiten (checked e.g. ${START})`);
+  assert.equal(expandWhere('Startseite (Framer-Schrift)', 'example.org/de', en), 'Startseite (Framer-Schrift) (checked e.g. https://example.org/de)');
   assert.equal(expandWhere('/x/', 'x.de', en), 'https://x.de/x/', 'a path means no appended start page');
 });
 
@@ -70,10 +70,10 @@ const finding = (where) => ({ prio: 1, kind: 'gap', title: 'T', what: 'W', where
 const report = (site, ...wheres) => ({ site, date: '21.11.2026', pagesScanned: 3, checklistStatus: '07.11.2026', findings: wheres.map(finding) });
 
 test('short report, long report and AI prompt carry the full URL; the stored data keep the relative path', () => {
-  const data = report('www.noavia.de', '/rechtliches/impressum', 'Alle Seiten');
+  const data = report('www.example.de', '/rechtliches/impressum', 'Alle Seiten');
   const model = buildModel(data);
   assert.equal(data.findings[0].where, '/rechtliches/impressum', 'report.json is not changed');
-  const url = 'https://www.noavia.de/rechtliches/impressum';
+  const url = 'https://www.example.de/rechtliches/impressum';
   for (const html of [renderKurzbericht(model), renderLangfassung(model, {})]) {
     assert.ok(html.includes(`<a href="${url}">${url}</a>`), 'clickable full URL');
     assert.ok(html.includes(`geprüft u. a. <a href="${START}">`.replace('u. a.', 'u. a.')), 'start page link for a location without path');

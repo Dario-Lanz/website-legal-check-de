@@ -2,6 +2,7 @@
 // the short and the long PDF, so both list the findings in the same order.
 
 import { readFileSync } from 'node:fs';
+import { handoverNotices } from './handover-steps.mjs';
 import { texts } from './i18n.mjs';
 import { esc, escCell, escHtml, link, typography } from './html-escape.mjs';
 import { expandWhere } from './where-links.mjs';
@@ -105,6 +106,8 @@ export function buildModel(data, customTexts) {
     site: data.site, date: data.date, time: data.time ?? null, pagesScanned: data.pagesScanned, checklistStatus: data.checklistStatus,
     assumptions: data.assumptions ?? [], wishes: data.wishes ?? [], manualChecks: data.manualChecks ?? [], upcoming: data.upcoming ?? [],
     scanNotes: data.scanNotes ?? [], okChecks: data.okChecks ?? [], dropped: data.dropped ?? [], sourceUpdate: data.sourceUpdate ?? null,
+    // W-010 (164a): suspected handovers are notices for the agent, never a build error.
+    handoverNotices: handoverNotices(data.findings),
     findings, byPrio: PRIORITIES.map((prio) => ({ prio, findings: findings.filter((f) => f.prio === prio) })),
   };
 }

@@ -2,7 +2,7 @@
 
 # Textentwurf: Meldeweg für rechtswidrige Inhalte und Begründung von Maßnahmen
 
-**Entwurf – keine Rechtsberatung, vor Veröffentlichung prüfen lassen.**
+**Entwurf, keine Rechtsberatung. Vor Veröffentlichung prüfen lassen.**
 
 So verwenden Sie diesen Entwurf:
 - Die Texte gehören zu einer Meldefunktion auf Ihrer Website (Link, Meldeformular, Eingangsbestätigung) und zu Ihren Nachrichten an Nutzer, deren Inhalte Sie einschränken. Platzhalter in eckigen Klammern durch Ihre Angaben ersetzen.
@@ -22,7 +22,7 @@ So verwenden Sie diesen Entwurf:
 
 Über dieses Formular können Sie uns Inhalte melden, die Sie für rechtswidrig halten.
 
-- Genaue Fundstelle des Inhalts (URL): [Eingabefeld – vorausgefüllt, wenn das Formular über „Inhalt melden“ geöffnet wird]
+- Genaue Fundstelle des Inhalts (URL): [Eingabefeld, vorausgefüllt, wenn das Formular über „Inhalt melden“ geöffnet wird]
   [Nur wenn nötig:] Weitere Angaben zum Auffinden des Inhalts: [Eingabefeld]
 - Begründung: Warum halten Sie den Inhalt für rechtswidrig? [Eingabefeld]
 - Ihr Name: [Eingabefeld]
@@ -35,7 +35,7 @@ Beschriftung der Schaltfläche: **[Beschriftung, z. B. Meldung absenden]**
 
 ## 3. Eingangsbestätigung an die meldende Person
 
-Betreff: Eingang Ihrer Meldung – [Vorgangsnummer]
+Betreff: Eingang Ihrer Meldung: [Vorgangsnummer]
 
 Guten Tag [Name],
 
@@ -51,7 +51,7 @@ Mit freundlichen Grüßen
 
 ## 4. Mitteilung der Entscheidung an die meldende Person
 
-Betreff: Entscheidung zu Ihrer Meldung – [Vorgangsnummer]
+Betreff: Entscheidung zu Ihrer Meldung: [Vorgangsnummer]
 
 Guten Tag [Name],
 
@@ -60,7 +60,7 @@ wir haben Ihre Meldung zum Inhalt unter [URL] geprüft und Folgendes entschieden
 [Nur wenn die Entscheidung mit automatisierten Mitteln getroffen wurde:]
 Bei der Entscheidung haben wir folgende automatisierte Mittel eingesetzt: [Beschreibung].
 
-Möglichkeiten, gegen diese Entscheidung vorzugehen: [Rechtsbehelfsmöglichkeiten – rechtlich prüfen lassen]
+Möglichkeiten, gegen diese Entscheidung vorzugehen: [Rechtsbehelfsmöglichkeiten, rechtlich prüfen lassen]
 
 Mit freundlichen Grüßen
 [Name des Anbieters]
@@ -69,11 +69,11 @@ Mit freundlichen Grüßen
 
 ## 5. Begründung an den betroffenen Nutzer (Art. 17 DSA)
 
-Betreff: Einschränkung Ihres Inhalts bzw. Kontos – [Vorgangsnummer]
+Betreff: Einschränkung Ihres Inhalts bzw. Kontos: [Vorgangsnummer]
 
 Guten Tag [Name],
 
-wir haben folgende Maßnahme getroffen: [Maßnahme, z. B. Entfernung des Inhalts, Herabstufung der Sichtbarkeit, Sperrung oder Kündigung des Kontos, Einstellung von Zahlungen] – betroffen ist: [Inhalt bzw. Konto, URL].
+wir haben folgende Maßnahme getroffen: [Maßnahme, z. B. Entfernung des Inhalts, Herabstufung der Sichtbarkeit, Sperrung oder Kündigung des Kontos, Einstellung von Zahlungen]. Betroffen ist: [Inhalt bzw. Konto, URL].
 
 **Tatsachen und Umstände:** [Sachverhalt, auf dem die Entscheidung beruht]
 
@@ -85,7 +85,7 @@ wir haben folgende Maßnahme getroffen: [Maßnahme, z. B. Entfernung des Inhalts
 [Nur wenn der Inhalt gegen Ihre Nutzungsbedingungen verstößt:]
 **Vertragliche Grundlage:** [Bestimmung der Nutzungsbedingungen und Begründung, warum der Inhalt dagegen verstößt]
 
-**Ihre Möglichkeiten:** [Rechtsbehelfsmöglichkeiten, die Ihnen zur Verfügung stehen – rechtlich prüfen lassen]
+**Ihre Möglichkeiten:** [Rechtsbehelfsmöglichkeiten, die Ihnen zur Verfügung stehen, rechtlich prüfen lassen]
 
 Mit freundlichen Grüßen
 [Name des Anbieters]
@@ -94,7 +94,7 @@ Mit freundlichen Grüßen
 
 ## Hinweise zur Umsetzung (nicht übernehmen)
 
-1. **Wann Pflicht:** Für Hostingdienste, also Websites, die von Nutzern bereitgestellte Informationen speichern (z. B. Kommentare, Foren, Bewertungen, Uploads, Nutzerprofile, Marktplätze). Für Art. 16 und 17 DSA gibt es keine Ausnahme für Kleinst- oder Kleinunternehmen. Ob eine Kommentarfunktion im Einzelfall einen Hostingdienst begründet, ist eine Auslegungsfrage – rechtlich prüfen lassen.
+1. **Wann Pflicht:** Für Hostingdienste, also Websites, die von Nutzern bereitgestellte Informationen speichern (z. B. Kommentare, Foren, Bewertungen, Uploads, Nutzerprofile, Marktplätze). Für Art. 16 und 17 DSA gibt es keine Ausnahme für Kleinst- oder Kleinunternehmen. Ob eine Kommentarfunktion im Einzelfall einen Hostingdienst begründet, ist eine Auslegungsfrage. Bitte rechtlich prüfen lassen.
 2. **Meldeweg:** Leicht zugänglich, benutzerfreundlich und ausschließlich elektronisch. Das Formular soll die Angaben nach Art. 16 Abs. 2 DSA ermöglichen (Begründung, genaue Fundstelle, Name und E-Mail, Erklärung des guten Glaubens).
 3. **Name und E-Mail:** Für Meldungen zu bestimmten Straftaten des sexuellen Missbrauchs von Kindern dürfen Name und E-Mail nicht verlangt werden; die Felder deshalb nicht zwingend ausgestalten oder die Ausnahme umsetzen (Art. 16 Abs. 2 DSA prüfen).
 4. **Bearbeitung:** Eingang bestätigen, zeitnah, sorgfältig, frei von Willkür und objektiv entscheiden, die meldende Person über die Entscheidung und Rechtsbehelfe informieren und offenlegen, ob automatisierte Mittel eingesetzt werden.
@@ -104,4 +104,4 @@ Mit freundlichen Grüßen
 ---
 
 ## Quellen
-- Verordnung (EU) 2022/2065 (Digital Services Act), Art. 3, 16, 17 – https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2065 (abgerufen am 07.11.2026)
+- Verordnung (EU) 2022/2065 (Digital Services Act), Art. 3, 16, 17: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2065 (abgerufen am 07.11.2026)

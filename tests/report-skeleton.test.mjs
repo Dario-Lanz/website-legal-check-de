@@ -41,7 +41,7 @@ test('top-level fields are filled from scan, findings and checklist', () => {
 
 test('site name keeps a path but drops a bare slash and the scheme', () => {
   assert.equal(siteName('https://www.xyz.de/'), 'www.xyz.de');
-  assert.equal(siteName('https://www.keeeper.com/de/'), 'www.keeeper.com/de/');
+  assert.equal(siteName('https://www.example.com/de/'), 'www.example.com/de/');
 });
 
 test('one candidate per non-ok finding, with scanner status, hints, pages, figure candidates and sources', () => {

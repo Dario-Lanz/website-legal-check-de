@@ -13,6 +13,8 @@ const read = (file) => readFile(path.join(ROOT, file), 'utf8');
 const skill = await read('SKILL.md');
 const FILES = ['SKILL.md', 'references/run-options.md', 'references/update-check-flow.md'];
 const HINT_IN_BRACKETS = /\([^()]*(Abbruch = beenden|Cancel = quit)[^()]*\)/;
+/** The language question of the help is fixed word for word and carries no cancel hint (W-013); tests/skill-help.test.mjs checks it. */
+const HELP_LINE = /^Help: when `help` is the only argument .* a\) Deutsch b\) English" and wait for the answer; .*$/m;
 /** Every inline code span with a question mark is a question text the skill asks. */
 const questionSpans = (text) => [...text.matchAll(/`([^`\n]*\?[^`\n]*)`/g)].map((m) => m[1]);
 const line = (n) => skill.split('\n').find((l) => l.startsWith(`${n}. `)) ?? '';
@@ -20,7 +22,7 @@ const line = (n) => skill.split('\n').find((l) => l.startsWith(`${n}. `)) ?? '';
 test('W-002: every question carries "Abbruch = beenden" resp. "Cancel = quit" inside its brackets', async () => {
   let total = 0;
   for (const file of FILES) {
-    const text = await read(file);
+    const text = (await read(file)).replace(HELP_LINE, '');
     for (const span of questionSpans(text)) {
       total += 1;
       assert.match(span, HINT_IN_BRACKETS, `${file}: no cancel hint in: ${span}`);

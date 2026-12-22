@@ -66,7 +66,7 @@ test('long report has a scope chapter; the update section appears only when the 
   assert.match(without, /id="umfang"[\s\S]*Impressum vorhanden[\s\S]*UWG-02: Fachartikel/);
   assert.ok(!without.includes('Aktualität der Prüfgrundlagen'));
   const withUpdate = renderLangfassung(buildModel({ ...base, sourceUpdate: { checked: '07.12.2026', statusBefore: '07.11.2026', changes: [{ what: 'Neue Fassung X', effect: 'Befund 1 angepasst' }], unverified: ['Y'], todo: ['references/checklist.md, TDD-04: Z'] } }));
-  assert.match(withUpdate, /Aktualität der Prüfgrundlagen[\s\S]*Neue Fassung X – Befund 1 angepasst[\s\S]*TDD-04: Z/);
+  assert.match(withUpdate, /Aktualität der Prüfgrundlagen[\s\S]*Neue Fassung X: Befund 1 angepasst[\s\S]*TDD-04: Z/);
 });
 
 test('English reports use English fixed texts and file names; text drafts stay as written', async () => {

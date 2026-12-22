@@ -42,7 +42,7 @@ test('a closing bracket that ends the surrounding parenthetical stays outside th
 });
 
 test('a site with a path prefix expands paths against the origin', () => {
-  assert.equal(expandWhere('/cn/', 'wh.group/de', de), 'https://wh.group/cn/');
+  assert.equal(expandWhere('/cn/', 'example.org/de', de), 'https://example.org/cn/');
 });
 
 test('net note: "netto" must sit directly at the price', () => {

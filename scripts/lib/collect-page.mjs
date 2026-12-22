@@ -173,7 +173,7 @@ export function collectPageFacts() {
   const banner = findBanner();
 
   const prices = collectPrices();
-  /** Inside content-visibility: hidden nothing is rendered (keeeper: lazy sections), so there is no price on the page. */
+  /** Inside content-visibility: hidden nothing is rendered (lazy sections), so there is no price on the page. */
   function isSkippedContent(el) {
     for (let n = el; n; n = n.parentElement) if (window.getComputedStyle(n).contentVisibility === 'hidden') return true;
     return false;

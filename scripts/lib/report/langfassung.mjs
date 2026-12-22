@@ -109,7 +109,7 @@ function findingChapter(t, f, counters, sourceNo) {
     parts.push(`<h3>${t.long.draft}</h3><div class="draft"><p class="draft-label">${t.long.draftLabel}</p>${esc(f.draft)}</div>`);
   }
   if (f.sources.length > 0) {
-    parts.push(`<h3>${t.long.officialSources}</h3><ul>${f.sources.map((s) => `<li>[${sourceNo(s)}] ${link(s.url, s.title)} – ${esc(s.use)} (${esc(t.retrieved(s.retrieved ?? ''))})</li>`).join('')}</ul>`);
+    parts.push(`<h3>${t.long.officialSources}</h3><ul>${f.sources.map((s) => `<li>[${sourceNo(s)}] ${link(s.url, s.title)}: ${esc(s.use)} (${esc(t.retrieved(s.retrieved ?? ''))})</li>`).join('')}</ul>`);
   }
   parts.push('</section>');
   return parts.join('\n');
@@ -156,7 +156,7 @@ function scopeChapter(model) {
   const u = model.sourceUpdate;
   const update = u ? `<h3>${t.long.update}</h3>
 <p>${esc(t.long.updateLead(u.statusBefore, u.checked))}</p>
-<p><strong>${t.long.changes}</strong></p>${list((u.changes ?? []).map((c) => `${c.what} – ${c.effect}`))}
+<p><strong>${t.long.changes}</strong></p>${list((u.changes ?? []).map((c) => `${c.what}: ${c.effect}`))}
 <p><strong>${t.long.unverified}</strong></p>${list(u.unverified ?? [])}
 <p><strong>${t.long.todo}</strong></p>${list(u.todo ?? [])}` : '';
   return `<section class="chapter" id="umfang"><h1>${t.long.scope}</h1>
@@ -171,7 +171,7 @@ function upcomingChapter(model, sourceNo) {
   const { t } = model;
   const items = model.upcoming.map((u) => `<h3>${esc(u.title)}</h3><p><strong>${t.long.status}:</strong> ${esc(u.status)}</p><p>${esc(u.detail ?? u.short)}</p>
 <p><strong>${t.long.relevance}:</strong> ${esc(u.relevance ?? '')}</p>
-${(u.sources ?? []).length ? `<ul>${u.sources.map((s) => `<li>[${sourceNo(s)}] ${link(s.url, s.title)} – ${esc(s.use)} (${esc(t.retrieved(s.retrieved ?? ''))})</li>`).join('')}</ul>` : ''}`).join('\n');
+${(u.sources ?? []).length ? `<ul>${u.sources.map((s) => `<li>[${sourceNo(s)}] ${link(s.url, s.title)}: ${esc(s.use)} (${esc(t.retrieved(s.retrieved ?? ''))})</li>`).join('')}</ul>` : ''}`).join('\n');
   return `<section class="chapter" id="kommend"><h1>${t.long.upcoming}</h1>
 <p class="lead">${t.long.upcomingLead}</p>${items || `<p>${t.long.upcomingNone}</p>`}</section>`;
 }
@@ -223,7 +223,7 @@ export function renderLangfassung(model, { promptChapter: withPrompt = false, pr
   const { t: _t, ...content } = model;
   const abbrev = abbreviationChapter(t, JSON.stringify(content), counters);
   const body = [prioChapters(model, counters, sourceNo), promptChapter(model, showPrompt, promptFile), manualChapter(model, counters), scopeChapter(model), upcomingChapter(model, sourceNo)].join('\n');
-  const sourceList = `<section class="chapter" id="quellen"><h1>${t.long.sources}</h1><p class="lead">${t.long.sourcesLead}</p><ol class="sources">${sources.map((s) => `<li id="q-${s.no}">${link(s.url, s.title)}<br>${esc(s.url)} – ${esc(t.retrieved(s.retrieved ?? ''))}</li>`).join('')}</ol></section>`;
+  const sourceList = `<section class="chapter" id="quellen"><h1>${t.long.sources}</h1><p class="lead">${t.long.sourcesLead}</p><ol class="sources">${sources.map((s) => `<li id="q-${s.no}">${link(s.url, s.title)}<br>${esc(s.url)}, ${esc(t.retrieved(s.retrieved ?? ''))}</li>`).join('')}</ol></section>`;
   const disclaimer = `<section class="chapter" id="rechtshinweis"><h1>${t.long.disclaimer}</h1><p class="lead">${t.long.disclaimerLead}</p>${t.disclaimer.map((p) => `<p>${esc(p)}</p>`).join('')}</section>`;
   return `<!doctype html><html lang="${t.lang}"><head><meta charset="utf-8"><title>${t.files.long} ${esc(model.site)}</title><style>${css(t, model.site)}</style></head><body>
 <section class="cover"><h1>${esc(t.long.title(model.site))}</h1>

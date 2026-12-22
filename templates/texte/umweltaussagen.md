@@ -1,12 +1,12 @@
-<!-- Use for check UWG-02 (environmental claims and sustainability labels under the UWG rules in force since 27.09.2026). Review checklist only – no marketing text. -->
+<!-- Use for check UWG-02 (environmental claims and sustainability labels under the UWG rules in force since 27.09.2026). Review checklist only, no marketing text. -->
 
 # Prüfliste: Umweltaussagen und Nachhaltigkeitssiegel
 
-**Entwurf – keine Rechtsberatung, vor Veröffentlichung prüfen lassen.**
+**Entwurf, keine Rechtsberatung. Vor Veröffentlichung prüfen lassen.**
 
 So verwenden Sie diese Prüfliste:
 - Die Liste enthält keine Werbetexte, sondern Prüfschritte für jede Umweltaussage auf Ihrer Website (Produktseiten, Startseite, Werbung, Siegel, Banner).
-- Je Aussage alle Schritte durchgehen und das Ergebnis festhalten. Die Bewertung, ob eine Aussage zulässig ist, kann der Scan nicht treffen – rechtlich prüfen lassen.
+- Je Aussage alle Schritte durchgehen und das Ergebnis festhalten. Die Bewertung, ob eine Aussage zulässig ist, kann der Scan nicht treffen. Bitte rechtlich prüfen lassen.
 - Seit 27.09.2026 gelten neue Regeln im UWG zu Umweltaussagen (Umsetzung der Richtlinie (EU) 2024/825). Sie gelten für geschäftliche Handlungen gegenüber Verbrauchern.
 
 ---
@@ -28,7 +28,7 @@ So verwenden Sie diese Prüfliste:
 
 ### Schritt 4: Aussagen auf Grundlage von Kompensation (Anhang Nr. 4c UWG)
 - [ ] Behauptet die Aussage, ein Produkt habe neutrale, verringerte oder positive Auswirkungen auf die Umwelt in Bezug auf Treibhausgasemissionen, und beruht das auf Kompensation (z. B. „kompensiert“, „ausgeglichen“, Klimaschutzprojekte, Zertifikate)?
-- [ ] Wenn ja: Diese Aussage ist stets unzulässig – streichen.
+- [ ] Wenn ja: Diese Aussage ist stets unzulässig und zu streichen.
 
 ### Schritt 5: Zukünftige Umweltleistung (§ 5 Abs. 3 Nr. 4 UWG)
 - [ ] Gibt es Aussagen über künftige Umweltleistungen (z. B. „bis [Jahr] klimaneutral“, „Netto-Null bis [Jahr]“)?
@@ -60,9 +60,9 @@ So verwenden Sie diese Prüfliste:
 ---
 
 ## Quellen
-- § 2 UWG – https://www.gesetze-im-internet.de/uwg_2004/__2.html (abgerufen am 07.11.2026)
-- § 5 UWG – https://www.gesetze-im-internet.de/uwg_2004/__5.html (abgerufen am 07.11.2026)
-- § 5b UWG – https://www.gesetze-im-internet.de/uwg_2004/__5b.html (abgerufen am 07.11.2026)
-- Anhang zu § 3 Abs. 3 UWG – https://www.gesetze-im-internet.de/uwg_2004/anhang.html (abgerufen am 07.11.2026)
-- BGBl. 2026 I Nr. 43 (Drittes Gesetz zur Änderung des UWG, Inkrafttreten 27.09.2026) – https://www.recht.bund.de/bgbl/1/2026/43/VO.html (abgerufen am 07.11.2026)
-- Richtlinie (EU) 2024/825 – https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024L0825 (abgerufen am 07.11.2026)
+- § 2 UWG: https://www.gesetze-im-internet.de/uwg_2004/__2.html (abgerufen am 07.11.2026)
+- § 5 UWG: https://www.gesetze-im-internet.de/uwg_2004/__5.html (abgerufen am 07.11.2026)
+- § 5b UWG: https://www.gesetze-im-internet.de/uwg_2004/__5b.html (abgerufen am 07.11.2026)
+- Anhang zu § 3 Abs. 3 UWG: https://www.gesetze-im-internet.de/uwg_2004/anhang.html (abgerufen am 07.11.2026)
+- BGBl. 2026 I Nr. 43 (Drittes Gesetz zur Änderung des UWG, Inkrafttreten 27.09.2026): https://www.recht.bund.de/bgbl/1/2026/43/VO.html (abgerufen am 07.11.2026)
+- Richtlinie (EU) 2024/825: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024L0825 (abgerufen am 07.11.2026)

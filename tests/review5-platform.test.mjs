@@ -1,4 +1,4 @@
-// Blind real run (noavia.de on Framer, question 4 = U): the assumption must not promise click paths that do not exist.
+// Blind real run (a site on Framer, question 4 = U): the assumption must not promise click paths that do not exist.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

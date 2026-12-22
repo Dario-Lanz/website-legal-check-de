@@ -17,7 +17,7 @@ test('Italian imprint and privacy labels are recognised as links', () => {
   for (const text of ['Protezione dei dati', 'Privacy', 'Informativa sulla privacy']) assert.ok(PATTERNS.privacy.test(text), text);
 });
 
-test('an Italian page with these footer links raises no IMP-01/DSE-01 gap (keeeper.com /it/)', () => {
+test('an Italian page with these footer links raises no IMP-01/DSE-01 gap', () => {
   const links = [footer('Protezione dei dati', 'protezione-dei-dati'), footer('Avviso legale', 'avviso-legale')];
   assert.deepEqual(ids(links, 'IMP-01'), ['ok']);
   assert.deepEqual(ids(links, 'DSE-01'), ['ok']);

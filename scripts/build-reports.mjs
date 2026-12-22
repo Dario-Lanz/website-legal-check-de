@@ -137,6 +137,8 @@ export async function buildReports(dataFile, prefix, { short = false, long = fal
   } finally {
     await rm(work, { recursive: true, force: true });
   }
+  // W-010 (164a): suspected handover steps; the agent rewrites each one or says why it is correct (SKILL.md step 4).
+  if (model.handoverNotices.length > 0) results.handoverNotices = model.handoverNotices;
   return results;
 }
 

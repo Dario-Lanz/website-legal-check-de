@@ -1,13 +1,13 @@
 # Product Marketing Context
 
-**Document version:** v28
-**Last updated:** 2026-11-26
+**Document version:** v29
+**Last updated:** 2026-12-22
 
 Entwurf aus README, SKILL.md, Prüfliste und Quellenliste abgeleitet. Mit „(Annahme)“ markierte Punkte sind nicht durch Nutzerbefragungen belegt.
 
 ## Product Overview
 **One-liner:** Claude-Code-Skill, der deutsche Websites auf DSGVO-, Cookie-, Impressum- und Shop-Pflichten prüft und zu jeder Lücke die Behebung gleich mitliefert.
-**What it does:** Lädt eine Website wie ein Erstbesucher, der in der Cookie-Abfrage noch nichts angeklickt hat, klickt danach selbst auf „Ablehnen“ und „Akzeptieren“ und prüft, was jeweils lädt. Findet technische Lücken bei zentralen Pflichten nach deutschem und EU-Recht und belegt sie mit Anfragen, Cookies und Bildschirmfotos. Priorisiert die Lücken, markiert häufige Abmahngründe und liefert Textentwürfe, Mock-ups, amtliche Quellen und auf Wunsch einen KI-Prompt, der die Lücken im Code behebt.
+**What it does:** Lädt eine Website wie ein Erstbesucher, der in der Cookie-Abfrage noch nichts angeklickt hat, klickt danach selbst auf „Ablehnen“ und „Akzeptieren“ und prüft, was jeweils lädt. Findet technische Lücken bei zentralen Pflichten nach deutschem und EU-Recht und belegt sie mit Anfragen, Cookies und Bildschirmfotos. Priorisiert die Lücken, markiert häufige Abmahngründe und liefert Textentwürfe, Vorher-nachher-Bilder, amtliche Quellen und auf Wunsch einen KI-Prompt, der die Lücken im Code behebt.
 **Product category:** Website-Compliance-Check / Datenschutz- und Impressum-Prüfung für Websites (Regal: „Website DSGVO Check“, „Cookie-Banner prüfen“, „Abmahnung vermeiden“).
 **Product type:** Open-Source-Skill für Claude Code (lokal ausgeführt, Node.js + Playwright).
 **Business model:** Kostenlos, GPL-3.0-or-later. Kein Bezahlangebot.
@@ -18,7 +18,7 @@ Entwurf aus README, SKILL.md, Prüfliste und Quellenliste abgeleitet. Mit „(An
 **Primary use case:** Vor dem Livegang oder nach Änderungen schnell sehen, welche gesetzlichen Pflichten eine Website technisch verfehlt, und die Lücken ohne lange Recherche schließen.
 **Jobs to be done:**
 - „Zeig mir, was an meiner Website rechtlich fehlt – mit Beleg, nicht mit Bauchgefühl.“
-- „Gib mir den Text, das Mock-up oder den Prompt, mit dem ich es sofort behebe.“
+- „Gib mir den Text, das Vorher-nachher-Bild oder den Prompt, mit dem ich es sofort behebe.“
 - „Gib mir etwas, das ich dem Kunden bzw. Seitenbetreiber weiterleiten kann.“
 **Use cases:**
 - Agentur prüft eine Kundenseite vor der Abnahme und leitet den Kurzbericht weiter.
@@ -52,13 +52,13 @@ Entwurf aus README, SKILL.md, Prüfliste und Quellenliste abgeleitet. Mit „(An
 **Key differentiators:**
 - Prüft, was die Website wirklich lädt (Anfragen, Cookies, Speicher) – vor jeder Einwilligung.
 - Jede Lücke mit Beleg, Vorschrift, Priorität und ⚠ bei häufigen Abmahngründen.
-- Behebung inklusive: Textentwürfe, Mock-ups, amtliche Quellen, KI-Prompt für Claude Code oder Codex.
+- Behebung inklusive: Textentwürfe, Vorher-nachher-Bilder, amtliche Quellen, KI-Prompt für Claude Code oder Codex.
 - Nur tatsächlich abgerufene, amtliche Quellen; alle drei Monate fragt der installierte Skill, ob er sich von GitHub aktualisieren und die Rechtsquellen neu prüfen soll (nur wenn es etwas Neues gibt), dazu ein Selbst-Update zum Ende jedes Quartals; Kapitel zu kommenden Regeln.
-- Erkennt über 100 Drittdienste beim Namen, bei 80 mit Anbieter und Land aus dessen eigener Seite.
+- Erkennt über 100 Drittdienste beim Namen, bei 82 mit Anbieter aus dessen eigener Seite.
 - Erkennt das System der Website (z. B. WordPress, Shopify, Wix) und schreibt Anleitungen für Laien; jeder Befund ist zusätzlich in einfachen Worten erklärt.
 - Berichte auf Deutsch oder Englisch; mehrere Websites in einem Aufruf; wiederholte Prüfungen übernehmen unveränderte Seiten aus dem letzten Scan.
 - Lokal, Open Source, kostenlos.
-**How we do it differently:** Technische Messung plus gepflegte Prüfliste mit 34 automatischen und 22 manuellen Prüfpunkten, 96 Quellen und 14 beobachteten kommenden Regeln.
+**How we do it differently:** Technische Messung plus gepflegte Prüfliste mit 35 automatischen und 22 manuellen Prüfpunkten, 98 Quellen und 14 beobachteten kommenden Regeln.
 **Why that's better:** Belegte Befunde statt Vermutungen und direkt umsetzbare Hilfe.
 **Why customers choose us:** Schnell, gratis, nachvollziehbar, und das Ergebnis lässt sich direkt weitergeben (Annahme).
 
@@ -67,7 +67,7 @@ Entwurf aus README, SKILL.md, Prüfliste und Quellenliste abgeleitet. Mit „(An
 |-----------|----------|
 | „Ersetzt das eine anwaltliche Prüfung?“ | Nein. Technische Prüfung mit allgemeinem rechtlichen Zusammenhang; Annahmen und Grenzen stehen in jedem Bericht. |
 | „Gibt es Fehlalarme?“ | Jeder automatische Treffer wird anhand der Belege kontrolliert; verworfene Treffer werden mit Grund aufgeführt. |
-| „Wo bleibt die Nutzererfahrung? Wenn der Nutzer direkt mit einem „Akzeptieren“ konfrontiert wird, bleibt der Mehrwert oft unklar.“ (LinkedIn-Kommentar) | Recht und Nutzererfahrung ziehen hier in dieselbe Richtung: Der Skill meldet Abfragen ohne gleichwertiges „Ablehnen“ als Lücke, und das Mock-up zeigt Ablehnen und Akzeptieren gleichwertig, einen kurzen Text zum Zweck und den Weg zum Widerruf. Farben, Ton und Platzierung bleiben beim Betreiber. |
+| „Wo bleibt die Nutzererfahrung? Wenn der Nutzer direkt mit einem „Akzeptieren“ konfrontiert wird, bleibt der Mehrwert oft unklar.“ (LinkedIn-Kommentar) | Recht und Nutzererfahrung ziehen hier in dieselbe Richtung: Der Skill meldet Abfragen ohne gleichwertiges „Ablehnen“ als Lücke, und das Vorher-nachher-Bild zeigt Ablehnen und Akzeptieren gleichwertig, einen kurzen Text zum Zweck und den Weg zum Widerruf. Farben, Ton und Platzierung bleiben beim Betreiber. |
 | „Darf ich damit fremde Websites prüfen?“ | Technisch ja; wer das gegen Bezahlung tut, sollte das Rechtsdienstleistungsgesetz (RDG) selbst klären. |
 
 **Anti-persona:** Wer eine rechtsverbindliche Freigabe braucht; Websites, die sich nicht an deutsche Verbraucher richten; Bereiche hinter einer Anmeldung.
@@ -114,14 +114,14 @@ Entwurf aus README, SKILL.md, Prüfliste und Quellenliste abgeleitet. Mit „(An
 **Never use (and why):** „rechtssicher“, „abmahnsicher“ – nicht einlösbar und RDG-heikel.
 
 ## Proof Points
-**Metrics:** 34 automatische und 22 manuelle Prüfpunkte, 109 erkannte Drittdienste (80 mit Anbieter und Land), Klickwege für 8 Website-Systeme aus deren offizieller Hilfe, 96 Quellen (abgerufen), 14 kommende Regeln, 12 Textentwürfe, automatische Tests auf lokalen Testseiten.
+**Metrics:** 35 automatische und 22 manuelle Prüfpunkte, 112 erkannte Drittdienste (82 mit Anbieter), Klickwege für 8 Website-Systeme aus deren offizieller Hilfe, 98 Quellen (abgerufen), 14 kommende Regeln, 12 Textentwürfe, automatische Tests auf lokalen Testseiten.
 **Customers:** —
 **Testimonials:** —
 **Value themes:**
 | Theme | Proof |
 |-------|-------|
 | Belegt | Anfragen, Cookies und Bildschirmfotos je Befund |
-| Umsetzbar | Textentwürfe, Mock-ups, KI-Prompt |
+| Umsetzbar | Textentwürfe, Vorher-nachher-Bilder, KI-Prompt |
 | Aktuell | Update-Prüfung alle drei Monate mit zwei Ja/Nein-Fragen, Kapitel zu kommenden Regeln |
 
 ## Goals
@@ -141,6 +141,7 @@ Entwurf aus README, SKILL.md, Prüfliste und Quellenliste abgeleitet. Mit „(An
 
 ## Changelog
 *Newest first. One line per revision: what changed and why.*
+- v29 (2026-12-22) — v1.21.0: help menu with a language question, fix steps always for the person who makes the change, counts updated (35 automatic checks, 98 sources, 112 known services).
 - v28 (2026-11-26) — v1.20.0: same intake structure as the sister skill website-general-check (cancel with „Abbruch“ in every question, free-text wishes as the last question, optional deletion of cached images, confirmation of offering, clientele and scope assumptions after the scan), single-spot images renamed „Vorher-nachher-Bild“, fixed order inside every finding and a purpose sentence per chapter in the long report, new URH-01 (AI/TDM reservation only in words, § 44b UrhG), booking widgets as BTN-01 hint, schema.org Product data. No positioning change; description (at the 350 limit) and topics unchanged.
 - v27 (2026-11-21) — v1.19.0: legal pages from footer/navigation always scanned (start language first), Framer detected, fewer false shop findings (prices alone are no shop; services get hints), "netto" and spelled-out "Euro" recognised, Italian legal link names, evidence photos without the consent dialog plus measurement of covered legal links, full clickable URLs under "Fundstelle", hyphenation in PDF tables, B2B assumption rule, ODR address as plain text, redirect duplicates skipped, Cloudflare Web Analytics known. No positioning change; description and topics unchanged.
 - v26 (2026-11-21) — v1.18.0: evaluation after the scan needs far fewer steps (evidence digest, pre-filled report.json, source check in one call; measured 18 and 25 instead of about 55 tool calls) at equal report quality; PDF build rejects unfilled texts. Internal efficiency, no positioning change, description and topics unchanged.

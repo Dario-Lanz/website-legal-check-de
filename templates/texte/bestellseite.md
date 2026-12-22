@@ -2,7 +2,7 @@
 
 # Textentwurf: Bestellseite und Bestell-Schaltfläche
 
-**Entwurf – keine Rechtsberatung, vor Veröffentlichung prüfen lassen.**
+**Entwurf, keine Rechtsberatung. Vor Veröffentlichung prüfen lassen.**
 
 So verwenden Sie diesen Entwurf:
 - Die Texte gehören auf die letzte Seite des Bestellvorgangs, unmittelbar vor die Bestell-Schaltfläche. Platzhalter in eckigen Klammern durch Ihre Angaben ersetzen.
@@ -15,7 +15,7 @@ So verwenden Sie diesen Entwurf:
 ### Ihre Bestellung
 
 **Artikel bzw. Leistung**
-[Je Position: Bezeichnung] – [wesentliche Eigenschaften] – Menge: [Menge] – [Preis] €
+[Je Position: Bezeichnung], [wesentliche Eigenschaften], Menge: [Menge], [Preis] €
 
 **Kosten**
 Zwischensumme: [Betrag] €
@@ -36,7 +36,7 @@ Kündigung: [Bedingungen der Kündigung bzw. Verlängerung]
 
 [Nur wenn der Hersteller eine Haltbarkeitsgarantie von mehr als zwei Jahren ohne Zusatzkosten gewährt:]
 **Haltbarkeitsgarantie des Herstellers**
-[Harmonisierter Hinweis nach Anhang II der Durchführungsverordnung (EU) 2025/1960 – Inhalt und Gestaltung anhand der Verordnung selbst prüfen]
+[Harmonisierter Hinweis nach Anhang II der Durchführungsverordnung (EU) 2025/1960, Inhalt und Gestaltung anhand der Verordnung selbst prüfen]
 
 ---
 
@@ -60,6 +60,6 @@ Beschriftung der Schaltfläche (nichts anderes in die Schaltfläche schreiben):
 ---
 
 ## Quellen
-- § 312j BGB – https://www.gesetze-im-internet.de/bgb/__312j.html (abgerufen am 07.11.2026)
-- Art. 246a § 1 EGBGB – https://www.gesetze-im-internet.de/bgbeg/art_246a__1.html (abgerufen am 07.11.2026)
-- BGBl. 2026 I Nr. 28 (Nr. 11a, Inkrafttreten 27.09.2026) – https://www.recht.bund.de/bgbl/1/2026/28/VO.html (abgerufen am 07.11.2026)
+- § 312j BGB: https://www.gesetze-im-internet.de/bgb/__312j.html (abgerufen am 07.11.2026)
+- Art. 246a § 1 EGBGB: https://www.gesetze-im-internet.de/bgbeg/art_246a__1.html (abgerufen am 07.11.2026)
+- BGBl. 2026 I Nr. 28 (Nr. 11a, Inkrafttreten 27.09.2026): https://www.recht.bund.de/bgbl/1/2026/28/VO.html (abgerufen am 07.11.2026)

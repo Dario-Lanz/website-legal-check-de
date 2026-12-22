@@ -20,7 +20,7 @@ const pricesOf = async (html) => {
   }
 };
 
-test('prices in content that is not rendered (content-visibility: hidden) are no prices (keeeper /de/kitchen/)', async () => {
+test('prices in content that is not rendered (content-visibility: hidden) are no prices', async () => {
   assert.deepEqual(await pricesOf('<div style="content-visibility:hidden;contain-intrinsic-size:100px"><div><span>75€</span></div></div>'), []);
   const real = await pricesOf('<p>Preis: 75 €</p>');
   assert.equal(real.length, 1);

@@ -194,3 +194,82 @@ test('tdmrep.json: only an entry with tdm-reservation 1 counts; {}, [], 0 and no
   assert.equal(hasTdmReservation('[{"location": "/a/", "tdm-reservation": 0}, {"location": "/", "tdm-reservation": 1}]'), true);
   for (const text of ['{}', '[]', '[{"location": "/", "tdm-reservation": 0}]', '{"tdm-reservation": 1}', '[null]', '<html>', '']) assert.equal(hasTdmReservation(text), false, text);
 });
+
+test('W-012: a single letter or a code that ends a sentence splits it; abbreviations inside a sentence do not', () => {
+  for (const text of [
+    'Rechtsgrundlage für das KI-Training ist Art. 6 Abs. 1 lit. d. Alle Rechte vorbehalten.',
+    'Zum KI-Training siehe Anlage B. Jede Vervielfältigung der Fotos ist untersagt.',
+    'Das KI-Training dauert zwei Tage ca. Jede Vervielfältigung der Fotos ist untersagt.',
+    'Wir nutzen KI-Training bzw. Änderungen und Irrtümer vorbehalten.',
+    'Wir nutzen kein KI-Training (auch nicht bei Dienstleistern.) Alle Fotos sind geschützt, Kopien sind verboten.',
+    'Wir sagen „Kein KI-Training.“ Jede Vervielfältigung der Fotos ist untersagt.',
+    'Wir nutzen kein KI-Training. § 5 Änderungen dieser Bedingungen bleiben vorbehalten.',
+    'Wir nutzen kein KI-Training. 7. Kopien der Fotos sind verboten.',
+  ]) assert.equal(statesReservation(text), false, text);
+  for (const text of [
+    'KI-Training bzw. Text und Data Mining ist untersagt.',
+    'Text und Data Mining i. S. d. Art. 4 der Richtlinie (EU) 2019/790 ist vorbehalten.',
+    'Das Training von KI (Sprachmodelle usw.) Dritter mit unseren Inhalten ist untersagt.',
+    'Gemäß Abs. 3 und vgl. § 44b UrhG ist Text und Data Mining vorbehalten.',
+    'Alle Rechte vorbehalten, auch für Text und Data Mining.',
+  ]) assert.equal(statesReservation(text), true, text);
+});
+
+test('W-012: wordings with the opposite or another meaning are no reservation', () => {
+  for (const text of [
+    'Wir behalten uns vor, Ihre Beiträge für das Training von KI zu verwenden.',
+    'Wir behalten uns das Recht vor, Ihre Eingaben zum Training von KI-Modellen auszuwerten.',
+    'We reserve the right to use your content to train AI models.',
+    'Vorbehaltlich Ihrer Einwilligung nutzen wir Ihre Daten für das Training von KI.',
+    'Wir behalten uns vor, Nutzerbeiträge für das Training von KI zu verwenden.',
+    'Wir behalten uns das Recht vor, die von Ihnen eingegebenen Daten für KI-Training zu verwenden.',
+    'Text und Data Mining ist nicht verboten.',
+    'We do not reserve any rights regarding text and data mining.',
+    'Your table reservation is never used for AI training.',
+    'Reserve a table online; we do not use your data for AI training.',
+    'Wir haben dem Anbieter die Nutzung Ihrer Eingaben zum Training von KI untersagt.',
+    'Das Training von KI mit Ihren Daten ist dem Dienstleister vertraglich untersagt.',
+    'We have prohibited the provider from using your data for AI training.',
+  ]) assert.equal(statesReservation(text), false, text);
+  for (const text of [
+    'We reserve the right to use of this content for AI training.',
+    'Wir behalten uns das Recht vor, Text und Data Mining zu untersagen.',
+    'Wir behalten uns vor, Ihre Beiträge für KI-Training zu verwenden; Text und Data Mining durch Dritte ist untersagt.',
+    'Die Nutzung unserer Inhalte und Ihrer Beiträge zum Training von KI ist untersagt.',
+    'Text und Data Mining ist ohne Zustimmung durch den Anbieter untersagt.',
+    'Das Recht zum Text und Data Mining ist dem Anbieter vorbehalten.',
+    'The provider reserves all rights, including text and data mining.',
+    'Any use for text and data mining without the prior consent of the provider is prohibited.',
+    'Den Anbietern generativer KI ist Text und Data Mining untersagt.',
+    'Wir nutzen Ihre Daten nicht für KI-Training; Text und Data Mining ist untersagt.',
+    'Text und Data Mining unter Nutzung Ihrer Zugangsdaten ist untersagt.',
+    'AI training on content from The Example Company is prohibited.',
+    'For your information, the provider reserves all text and data mining rights.',
+    'For your information: the provider prohibits AI training.',
+    'AI training using Our Services is prohibited.',
+    'Text und Data Mining Wir untersagen jede solche Nutzung.',
+    'AI training We expressly prohibit any such use.',
+    'Wir behalten uns vor, Nutzern und Dritten das KI-Training zu untersagen und Verstöße zu speichern.',
+    'Text und Data Mining ist nicht erlaubt und nicht gestattet.',
+    'Preisänderungen sowie Text und Data Mining bleiben vorbehalten.',
+    'The TDM reservation applies to all content of this website.',
+  ]) assert.equal(statesReservation(text), true, text);
+});
+
+test('W-012: bodyText as the scan delivers it, with all white space joined into single spaces', () => {
+  const joined = (...lines) => lines.join('\n').replace(/\s+/g, ' ').trim();
+  assert.equal(statesReservation(joined('KI-Training', 'Die Vervielfältigung der Fotos ist untersagt.')), false, 'a heading without a full stop is no part of the next sentence');
+  assert.equal(statesReservation(joined('Text und Data Mining', 'Änderungen dieser Erklärung bleiben vorbehalten.')), false);
+  assert.equal(statesReservation(joined('AI training', 'The copying of photos is prohibited.')), false);
+  assert.equal(statesReservation(joined('Nutzungsvorbehalt', 'Die Nutzung der Inhalte für Text und Data Mining bleibt vorbehalten.')), true);
+  const menu = 'Leistungen Preise Termine Anfahrt '.repeat(120);
+  assert.ok(menu.length > 4000);
+  assert.equal(statesReservation(joined(menu, 'Text und Data Mining ist ausdrücklich vorbehalten.')), true, 'a reservation after a long passage without a sentence end');
+  assert.deepEqual(hint(scanWith([page(0, 'imprint', joined('Impressum', 'Muster GmbH', WORDS))], NONE)).length, 1);
+});
+
+test('W-012: long texts stay fast', () => {
+  const start = Date.now();
+  for (const part of ['KI-Training ', 'Wir behalten uns vor, Ihre ', 'Änderungen ', 'z. B. ', 'a. ', 'reserve the right to use your ']) statesReservation(part.repeat(20_000));
+  assert.ok(Date.now() - start < 4000, `${Date.now() - start} ms`);
+});

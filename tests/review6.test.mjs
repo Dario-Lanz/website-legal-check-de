@@ -75,7 +75,7 @@ test('grep output names the merged match count and the header counts snippets', 
 });
 
 test('page keys: double slashes collapse, www and the bare host are one origin, nothing else changes', () => {
-  assert.equal(pageKey('https://www.keeeper.com/de//kitchen'), pageKey('https://keeeper.com/de/kitchen/'));
+  assert.equal(pageKey('https://www.example.com/de//kitchen'), pageKey('https://example.com/de/kitchen/'));
   assert.notEqual(pageKey('https://x.com/a'), pageKey('https://y.com/a'));
   assert.notEqual(pageKey('http://x.com/a'), pageKey('https://x.com/a'), 'scheme stays part of the key');
   assert.notEqual(pageKey('https://x.com/a?page_id=1'), pageKey('https://x.com/a?page_id=2'));

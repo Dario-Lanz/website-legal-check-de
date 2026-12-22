@@ -87,13 +87,13 @@ test('booking and contract forms: conservative patterns', () => {
   assert.deepEqual(only(checkShop(form('Kontakt Name E-Mail Nachricht senden')), 'BTN-01'), []);
 });
 
-// N2: one stray amount on one content page (trianel: "220.000,- EURO" in a project text) gives no price hints.
+// N2: one stray amount on one content page ("220.000,- EURO" in a project text) gives no price hints.
 test('N2: a single price on a single page without offer wording gives no price hints', () => {
-  const trianel = scanOf([
+  const strayAmount = scanOf([
     page(1, '/', 'other', { bodyText: 'Windparks' }),
     page(2, '/referenzen/windpark', 'other', { prices: price('220.000,- EURO', 'Betrag von jährlich 220.000,- EURO, der auf die Kommunen verteilt wird'), bodyText: 'Ein Betrag von jährlich 220.000,- EURO, der auf die Kommunen verteilt wird. 0,2 Cent pro erzeugter Kilowattstunde.' }),
   ]);
-  assert.deepEqual(checkShop(trianel).filter((f) => /^(PRC|KUE|BTN)/.test(f.check)), []);
+  assert.deepEqual(checkShop(strayAmount).filter((f) => /^(PRC|KUE|BTN)/.test(f.check)), []);
 });
 
 test('N2: one priced page with offer wording, or prices on two content pages, give the hints', () => {

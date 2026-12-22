@@ -49,7 +49,7 @@ test('every text draft named in the checklist exists and carries the draft notic
   assert.deepEqual(named.filter((name) => !existing.includes(name)), []);
   for (const file of existing) {
     const text = await read(`templates/texte/${file}`);
-    assert.ok(text.includes('Entwurf – keine Rechtsberatung, vor Veröffentlichung prüfen lassen'), `${file} lacks the draft notice`);
+    assert.ok(text.includes('Entwurf, keine Rechtsberatung. Vor Veröffentlichung prüfen lassen'), `${file} lacks the draft notice`);
   }
 });
 

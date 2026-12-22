@@ -2,7 +2,7 @@
 
 # Textentwurf: Hinweis auf KI-Chat
 
-**Entwurf – keine Rechtsberatung, vor Veröffentlichung prüfen lassen.**
+**Entwurf, keine Rechtsberatung. Vor Veröffentlichung prüfen lassen.**
 
 So verwenden Sie diesen Entwurf:
 - Die Texte gehören in den Chat bzw. Assistenten auf Ihrer Website. Platzhalter in eckigen Klammern durch Ihre Angaben ersetzen.
@@ -12,7 +12,7 @@ So verwenden Sie diesen Entwurf:
 
 ## 1. Kennzeichnung im Kopfbereich des Chatfensters
 
-[Name des Assistenten] – KI-Assistent
+[Name des Assistenten], KI-Assistent
 
 ---
 
@@ -27,8 +27,8 @@ Auf Wunsch verbinden wir Sie mit einer Mitarbeiterin oder einem Mitarbeiter: [Be
 
 ## Hinweise zur Umsetzung (nicht übernehmen)
 
-1. **Wann Pflicht:** Seit 02.08.2026 müssen KI-Systeme, die für die direkte Interaktion mit natürlichen Personen bestimmt sind, so gestaltet sein, dass die Personen darüber informiert werden, dass sie mit einem KI-System interagieren – es sei denn, das ist für eine angemessen informierte, aufmerksame und verständige Person offensichtlich (Art. 50 Abs. 1 KI-VO). Die Verordnung (EU) 2026/1744 hat diese Pflicht nicht verschoben.
-2. **Wer verpflichtet ist:** Art. 50 Abs. 1 richtet sich an den Anbieter des KI-Systems. Binden Sie einen fremden Chatbot ein, sind Sie typischerweise Betreiber, steuern aber die Oberfläche. Wer in diesem Fall rechtlich haftet, ist nicht abschließend geklärt; der Hinweis wird trotzdem empfohlen – rechtlich prüfen lassen.
+1. **Wann Pflicht:** Seit 02.08.2026 müssen KI-Systeme, die für die direkte Interaktion mit natürlichen Personen bestimmt sind, so gestaltet sein, dass die Personen darüber informiert werden, dass sie mit einem KI-System interagieren, es sei denn, das ist für eine angemessen informierte, aufmerksame und verständige Person offensichtlich (Art. 50 Abs. 1 KI-VO). Die Verordnung (EU) 2026/1744 hat diese Pflicht nicht verschoben.
+2. **Wer verpflichtet ist:** Art. 50 Abs. 1 richtet sich an den Anbieter des KI-Systems. Binden Sie einen fremden Chatbot ein, sind Sie typischerweise Betreiber, steuern aber die Oberfläche. Wer in diesem Fall rechtlich haftet, ist nicht abschließend geklärt; der Hinweis wird trotzdem empfohlen. Bitte rechtlich prüfen lassen.
 3. **Zeitpunkt und Form:** Spätestens bei der ersten Interaktion, klar und eindeutig erkennbar, und barrierefrei (Art. 50 Abs. 5 KI-VO): als echter Text (vom Screenreader lesbar), ausreichender Kontrast, nicht nur als Symbol oder Tooltip.
 4. **Nur bei KI:** Wird der Chat ausschließlich von Menschen beantwortet (Live-Chat), passt dieser Hinweis nicht.
 5. **Nicht durch den Scan prüfbar:** ob Antworten von einer KI oder von Menschen stammen, ob die Ausnahme „offensichtlich“ greift, Ihre Rolle als Anbieter oder Betreiber.
@@ -36,5 +36,5 @@ Auf Wunsch verbinden wir Sie mit einer Mitarbeiterin oder einem Mitarbeiter: [Be
 ---
 
 ## Quellen
-- Verordnung (EU) 2024/1689 (KI-Verordnung), Art. 50 – https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689 (abgerufen am 07.11.2026)
-- Verordnung (EU) 2026/1744 (Änderung der KI-Verordnung) – https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ%3AL_202601744 (abgerufen am 07.11.2026)
+- Verordnung (EU) 2024/1689 (KI-Verordnung), Art. 50: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689 (abgerufen am 07.11.2026)
+- Verordnung (EU) 2026/1744 (Änderung der KI-Verordnung): https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ%3AL_202601744 (abgerufen am 07.11.2026)

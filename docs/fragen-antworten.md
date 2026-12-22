@@ -37,7 +37,10 @@ Rückfragen an den Nutzer und seine Antworten. Neue Rückfragen werden sofort mi
 | F-0127 | Striche als Satztrenner in bestehenden Berichtstexten | b) Für v1.21.0 vorgemerkt (W-011) |
 | F-0128 | Restliche Grenzfälle der Worterkennung bei URH-01 | b) Für v1.21.0 vorgemerkt (W-012, weil W-011 schon vergeben war) |
 | F-0129 | Darf der bestehende Test zu Annahmen ohne `confirmed` für F-0126a umgeschrieben werden? | a) Ja, der Test verlangt jetzt die Ablehnung |
-| F-0130 | Namen echter Websites in Tests und Kommentaren ersetzen? | offen |
-| F-0131 | Backup-ZIP für v1.20.0 anfertigen? | offen |
+| F-0130 | Namen echter Websites in Tests und Kommentaren ersetzen? | a) Mit v1.21.0 durch Beispielnamen ersetzt; in der Git-Historie bleiben sie sichtbar (nach Empfehlung, Vorgabe des Nutzers vom 22.12.2026, weitergegeben über den Chat für die globalen Regeln) |
+| F-0131 | Backup-ZIP für v1.20.0 anfertigen? | a) Ja (nach Empfehlung, Vorgabe des Nutzers vom 22.12.2026, weitergegeben über den Chat für die globalen Regeln) |
+| F-0132 | Aufruf ohne Adresse, wenn es ein Hilfemenü gibt? | a) Dieselbe Hilfe mit Sprachfrage, danach wartet der Skill auf die Adresse; steht ein anderer Wunsch da, fragt er nur nach der Adresse (abgeglichen mit website-general-check, dort F-0177) |
+| F-0133 | README nach der gemeinsamen Systematik umbauen (W-014)? | offen |
+| F-0134 | Weitere Verbotsformeln bei URH-01 erkennen (W-015)? | offen |
 
 Die Zeilen 115 bis 122 stammen aus einem früheren Chat; ihr Wortlaut ist dort nicht mehr auffindbar und wurde am 2026-12-11 aus den Code-Kommentaren und der Prüfliste rekonstruiert.

@@ -174,3 +174,42 @@ test('reuse: unchanged pages whose earlier photos were deleted are photographed 
     await rm(parent, { recursive: true, force: true });
   }
 });
+
+test('W-001: both built PDFs keep their photos after daten/belege/ was deleted', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { chromium } = await import('playwright');
+  const { buildReports } = await import('../scripts/build-reports.mjs');
+  const base = await mkdtemp(path.join(tmpdir(), 'wlc-keep-'));
+  try {
+    const daten = path.join(base, 'daten');
+    await mkdir(path.join(daten, 'belege'), { recursive: true });
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+      await page.setContent('<body style="margin:0;background:linear-gradient(#08f,#f80);height:900px"></body>');
+      await page.screenshot({ path: path.join(daten, 'belege', 'a.png') });
+    } finally {
+      await browser.close();
+    }
+    await writeFile(path.join(daten, 'scan.json'), '{}');
+    await writeFile(path.join(daten, 'mock.html'), '<!doctype html><meta charset="utf-8"><img src="belege/a.png" width="600"><h1>Vorschlag</h1>');
+    const report = path.join(daten, 'report.json');
+    await writeFile(report, JSON.stringify({
+      site: 'example.de', date: '22.12.2026', pagesScanned: 1, checklistStatus: '22.12.2026',
+      findings: [{ prio: 1, kind: 'gap', title: 'T', what: 'W', where: '/x/', law: 'L', fix: 'F', evidence: 'E', summary: 'S', plain: { where: 'a', law: 'b', evidence: 'c' }, figures: [{ src: 'belege/a.png', caption: 'Startseite' }], mockup: { file: 'mock.html', description: 'Korrektur' } }],
+    }));
+    const built = await buildReports(report, '20261222_example', { short: true, long: true });
+    const pdfs = [built.Kurzbericht.pdf, built.Langfassung.pdf];
+    const before = await Promise.all(pdfs.map((f) => readFile(f)));
+    const run = spawnSync(process.execPath, [SCRIPT, '--data', daten, ...pdfs.flatMap((f) => ['--pdf', path.basename(f)])], { encoding: 'utf8', timeout: 30000 });
+    assert.equal(run.status, 0, run.stderr);
+    assert.ok(!(await names(daten)).includes('belege'));
+    const after = await Promise.all(pdfs.map((f) => readFile(f)));
+    after.forEach((bytes, i) => assert.ok(bytes.equals(before[i]), `${path.basename(pdfs[i])} is unchanged`));
+    // The photos are embedded: evidence photo and before/after image are drawn from the PDF itself, not from a file.
+    const images = (after[1].toString('latin1').match(/\/Subtype\s*\/Image/g) ?? []).length;
+    assert.ok(images >= 2, `the long report holds ${images} images`);
+  } finally {
+    await rm(base, { recursive: true, force: true });
+  }
+});

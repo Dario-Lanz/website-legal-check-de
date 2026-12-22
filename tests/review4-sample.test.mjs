@@ -83,15 +83,15 @@ test('ad click ids are view parameters', () => {
   assert.notEqual(pageKey('https://x.com/a?page_id=1'), pageKey('https://x.com/a?page_id=2'));
 });
 
-// N1: keeeper.com, start /de/: footer links lead to English pages without prefix, the German pages are in the navigation.
-const keeeperLinks = [
+// N1: a real site with start /de/: footer links lead to English pages without prefix, the German pages are in the navigation.
+const prefixedLinks = [
   link('/de/shop/', 'Shop', 'nav'),
   link('/data-protection/', 'Privacy Policy', 'footer'), link('/legal-notice/', 'Imprint', 'footer'),
   link('/de/datenschutz/', 'Datenschutz', 'nav'), link('/de/impressum/', 'Impressum', 'nav'), link('/de/barrierefreiheit/', 'Barrierefreiheit', 'nav'),
 ];
 
 test('N1: with a language prefix on the start URL, pages without it are another language and the start language comes first', () => {
-  const t = sampleTargets(keeeperLinks, SITE, { maxNavPages: 0, maxExtraPages: 0 });
+  const t = sampleTargets(prefixedLinks, SITE, { maxNavPages: 0, maxExtraPages: 0 });
   assert.deepEqual(t.slice(0, 3).sort(), ['https://x.com/de/barrierefreiheit', 'https://x.com/de/datenschutz', 'https://x.com/de/impressum']);
   assert.equal(t.some((u) => /data-protection|legal-notice/.test(u)), false, 'English duplicates of covered types are not priority targets');
   const nav = sampleTargets([link('/en-less/', 'x', 'nav'), link('/de/kontakt/', 'Kontakt', 'nav'), link('/kontakt-ohne-prefix/', 'K', 'nav')], SITE, { maxNavPages: 40, maxExtraPages: 0 });

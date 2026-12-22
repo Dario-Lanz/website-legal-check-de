@@ -2,7 +2,7 @@
 
 # Textentwurf: Bausteine für die Datenschutzerklärung (Art. 13 DSGVO)
 
-**Entwurf – keine Rechtsberatung, vor Veröffentlichung prüfen lassen.**
+**Entwurf, keine Rechtsberatung. Vor Veröffentlichung prüfen lassen.**
 
 So verwenden Sie diese Bausteine:
 - Nur die Bausteine übernehmen, die auf Ihre Website zutreffen. Blöcke mit „[Nur wenn …:]“ nur übernehmen, wenn die Bedingung zutrifft.
@@ -66,7 +66,7 @@ Auf dieser Website nutzen wir [Name des Dienstes] des Anbieters [Name und Anschr
 
 **Verarbeitete Daten:** [z. B. IP-Adresse, Geräte- und Browserinformationen, Nutzungsdaten]
 
-**Rechtsgrundlage:** [z. B. Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG – oder andere Rechtsgrundlage nach Prüfung]
+**Rechtsgrundlage:** [z. B. Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG, oder andere Rechtsgrundlage nach Prüfung]
 [Nur wenn die Verarbeitung auf berechtigtes Interesse gestützt wird:] Unser berechtigtes Interesse liegt in [Beschreibung des berechtigten Interesses] (Art. 6 Abs. 1 lit. f DSGVO).
 
 **Empfänger:** [Anbieter und ggf. weitere Empfänger]
@@ -160,10 +160,10 @@ Um Ihre Rechte auszuüben, wenden Sie sich an: [E-Mail-Adresse oder Anschrift].
 
 **Widerruf einer Einwilligung:** Beruht eine Verarbeitung auf Ihrer Einwilligung, können Sie diese jederzeit mit Wirkung für die Zukunft widerrufen. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung bleibt unberührt.
 
-[Nur wenn Verarbeitungen auf berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO) oder auf Direktwerbung gestützt werden – diesen Absatz deutlich hervorgehoben und getrennt von den übrigen Informationen darstellen (Art. 21 Abs. 4 DSGVO):]
+[Nur wenn Verarbeitungen auf berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO) oder auf Direktwerbung gestützt werden, dann diesen Absatz deutlich hervorgehoben und getrennt von den übrigen Informationen darstellen (Art. 21 Abs. 4 DSGVO):]
 
 > **Widerspruchsrecht**
-> [Text zum Widerspruchsrecht nach Art. 21 DSGVO – Umfang und Voraussetzungen rechtlich prüfen lassen]. Ihren Widerspruch richten Sie an: [E-Mail-Adresse oder Anschrift].
+> [Text zum Widerspruchsrecht nach Art. 21 DSGVO, Umfang und Voraussetzungen rechtlich prüfen lassen]. Ihren Widerspruch richten Sie an: [E-Mail-Adresse oder Anschrift].
 
 [Nur wenn eine automatisierte Entscheidungsfindung einschließlich Profiling stattfindet:]
 **Automatisierte Entscheidungsfindung:** [Beschreibung der Logik, Tragweite und angestrebten Auswirkungen]
@@ -174,17 +174,17 @@ Um Ihre Rechte auszuüben, wenden Sie sich an: [E-Mail-Adresse oder Anschrift].
 
 ### Beschwerderecht
 Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde über die Verarbeitung Ihrer personenbezogenen Daten durch uns zu beschweren.
-[Nur wenn Sie eine bestimmte Behörde nennen möchten:] Für uns zuständig ist: [Name und Anschrift der zuständigen Aufsichtsbehörde – aktuell auf der offiziellen Seite der Behörde prüfen].
+[Nur wenn Sie eine bestimmte Behörde nennen möchten:] Für uns zuständig ist: [Name und Anschrift der zuständigen Aufsichtsbehörde, aktuell auf der offiziellen Seite der Behörde prüfen].
 
 ---
 
 ## Quellen
-- Art. 6, 7, 13, 21, 26, 44–49 DSGVO – https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng (abgerufen am 07.11.2026)
-- § 25 TDDDG – https://www.gesetze-im-internet.de/ttdsg/__25.html (abgerufen am 07.11.2026)
-- DSK, Orientierungshilfe Digitale Dienste, Version 1.2 (Rz. 61–62, 101, 118–121, 126, 138–140) – https://www.datenschutzkonferenz-online.de/media/oh/OH_Digitale_Dienste.pdf (abgerufen am 07.11.2026)
-- EDPB, Bericht der Cookie Banner Taskforce – https://www.edpb.europa.eu/system/files/documents/2023-01/edpb_20230118_report_cookie_banner_taskforce_en.pdf (abgerufen am 07.11.2026)
-- EuGH C-673/17 (Planet49) – https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62017CJ0673 (abgerufen am 07.11.2026)
-- EuGH C-40/17 (Fashion ID) – https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62017CJ0040 (abgerufen am 07.11.2026)
-- LG München I, Urteil vom 20.01.2022, 3 O 17493/20 (Google Fonts) – https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2022-N-612 (abgerufen am 07.11.2026)
-- Durchführungsbeschluss (EU) 2023/1795 (EU-US Data Privacy Framework) – https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023D1795 (abgerufen am 07.11.2026)
-- § 7 UWG – https://www.gesetze-im-internet.de/uwg_2004/__7.html (abgerufen am 07.11.2026)
+- Art. 6, 7, 13, 21, 26, 44–49 DSGVO: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng (abgerufen am 07.11.2026)
+- § 25 TDDDG: https://www.gesetze-im-internet.de/ttdsg/__25.html (abgerufen am 07.11.2026)
+- DSK, Orientierungshilfe Digitale Dienste, Version 1.2 (Rz. 61–62, 101, 118–121, 126, 138–140): https://www.datenschutzkonferenz-online.de/media/oh/OH_Digitale_Dienste.pdf (abgerufen am 07.11.2026)
+- EDPB, Bericht der Cookie Banner Taskforce: https://www.edpb.europa.eu/system/files/documents/2023-01/edpb_20230118_report_cookie_banner_taskforce_en.pdf (abgerufen am 07.11.2026)
+- EuGH C-673/17 (Planet49): https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62017CJ0673 (abgerufen am 07.11.2026)
+- EuGH C-40/17 (Fashion ID): https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62017CJ0040 (abgerufen am 07.11.2026)
+- LG München I, Urteil vom 20.01.2022, 3 O 17493/20 (Google Fonts): https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2022-N-612 (abgerufen am 07.11.2026)
+- Durchführungsbeschluss (EU) 2023/1795 (EU-US Data Privacy Framework): https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023D1795 (abgerufen am 07.11.2026)
+- § 7 UWG: https://www.gesetze-im-internet.de/uwg_2004/__7.html (abgerufen am 07.11.2026)
