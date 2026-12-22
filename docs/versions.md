@@ -9,7 +9,7 @@ Versions up to v1.19.0 are taken from the commit messages on 2026-11-25. They ha
 
 | Version | Date | Commit | Marker |
 |---|---|---|---|
-| v1.20.0 | 2026-12-22 | commit titled „v1.20.0“ | `@v1.20.0` |
+| v1.20.0 | 2026-12-22 | ee16415 | `@v1.20.0` |
 | v1.19.0 | 2026-11-21 | d4514fb | `@v1.19.0` |
 | v1.18.0 | 2026-11-21 | f077b11 | `@v1.18.0` |
 | v1.17.1 | 2026-11-16 | b9c51dd | `@v1.17.1` |
@@ -31,7 +31,7 @@ Versions up to v1.19.0 are taken from the commit messages on 2026-11-25. They ha
 | v1.9.5 | 2026-11-08 | 483f2ef | `@v1.9.5` |
 
 <!-- @v1.20.0 -->
-## v1.20.0 (2026-12-22)
+## v1.20.0 (2026-12-22, ee16415)
 Same intake structure as website-general-check, reservation against AI training (URH-01), booking widgets and Product data.
 
 ### Reconciliation

@@ -5,8 +5,8 @@
 - [x] Gezielte Tests der geänderten Bereiche grün
 - [x] Voller Testlauf mit Exit-Code 0 (im Testcontainer)
 - [x] Abgleich der Wünsche in docs/versions.md eintragen
-- [ ] Commit und Push zu GitHub
-- [ ] GitHub-Beschreibung und Topics prüfen
+- [x] Commit und Push zu GitHub
+- [x] GitHub-Beschreibung und Topics prüfen
 - [x] Installierte Kopie ist mit dem Repo verknüpft
 
 ## Version 1.21.0
