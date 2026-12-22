@@ -19,12 +19,12 @@ The list started on 2026-11-25. W-001 to W-009 were built in v1.20.0, the rest o
 
 <!-- @W-014 -->
 ### W-014 – README after the shared system
-- Synced 2026-12-22 from website-general-check (rule 86a; there decision 169a, built in v1.10.0). Decision F-0133 a: build in the next version (decided by Claude after its recommendation on 2026-12-22, the user can overturn it).
+- Synced 2026-12-22 from website-general-check (rule 86a; there decision 169a, built in v1.10.0). Decision F-0133 a: build in the next version (confirmed by the user on 2026-12-22 in the chat „Globale CLAUDE.md“, there F-0338 a: „Alle nach Empfehlung“).
 - There: a paragraph „Einordnung“ with links to the related skills, figure 1 (general pattern of the skills), figure 2 (structure of this skill), captions for figures and tables after the rules of `design-applying-rules`; the content so far stays.
 
 <!-- @W-015 -->
 ### W-015 – More ban wordings and abbreviations in URH-01
-- Found in the review of v1.21.0, present in earlier versions too. Decision F-0134 a: build in the next version (decided by Claude after its recommendation on 2026-12-22, the user can overturn it).
+- Found in the review of v1.21.0, present in earlier versions too. Decision F-0134 a: build in the next version (confirmed by the user on 2026-12-22 in the chat „Globale CLAUDE.md“, there F-0338 a: „Alle nach Empfehlung“).
 - Not recognised today: „Die Inhalte dürfen nicht für KI-Training verwendet werden“, „This content may not be used for AI training“, „does not permit AI training“; „Inc.“, „Ltd.“ and „Prof.“ end a sentence.
 - Still false hits: „Wir untersagen das KI-Training nicht“, „Reserve your spot for the AI training“, a ban that binds a provider named by its brand.
 - Not recognised after a heading joined to its sentence: „Text und Data Mining Wir behalten uns diese Nutzung vor“, „AI training This is strictly prohibited“ (recognised until v1.20.0; only „solche“ and „such“ refer back today).
