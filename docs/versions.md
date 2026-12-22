@@ -9,7 +9,7 @@ Versions up to v1.19.0 are taken from the commit messages on 2026-11-25. They ha
 
 | Version | Date | Commit | Marker |
 |---|---|---|---|
-| v1.21.0 | 2026-12-22 | commit titled „v1.21.0“ | `@v1.21.0` |
+| v1.21.0 | 2026-12-22 | 848344f | `@v1.21.0` |
 | v1.20.0 | 2026-12-22 | ee16415 | `@v1.20.0` |
 | v1.19.0 | 2026-11-21 | d4514fb | `@v1.19.0` |
 | v1.18.0 | 2026-11-21 | f077b11 | `@v1.18.0` |
